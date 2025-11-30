@@ -1,0 +1,101 @@
+@layer base {
+  :root {
+    /* Color Tokens */
+    --bg-primary: #0d0d0d;
+    --bg-secondary: #1a1a1a;
+    --bg-grid: #232323;
+    --grid-line: #2a2a2a;
+    
+    --metal-light: #8a8a8a;
+    --metal-mid: #707070;
+    --metal-dark: #5a5a5a;
+    --metal-shadow: #3a3a3a;
+    
+    --text-primary: #ffffff;
+    --text-secondary: #aaaaaa;
+    --text-muted: #666666;
+    
+    --block-cyan: #00d4d4;
+    --block-yellow: #d4a800;
+    --block-purple: #8833cc;
+    --block-green: #00cc44;
+    --block-red: #cc3333;
+    --block-blue: #3366cc;
+    --block-orange: #cc6600;
+    
+    --accent-glow: rgba(255, 255, 255, 0.1);
+    
+    /* Spacing Scale */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    
+    /* Border Radius */
+    --radius-container: 12px;
+    --radius-button: 20px;
+    --radius-block: 2px;
+    --radius-inset: 6px;
+    
+    /* Shadows */
+    --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    --shadow-block-highlight: inset 1px 1px 0 rgba(255, 255, 255, 0.3);
+    --shadow-block-shadow: inset -1px -1px 0 rgba(0, 0, 0, 0.3);
+    --shadow-container-glow: 0 0 20px rgba(255, 255, 255, 0.05);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+
+  h1 {
+    font-weight: 300;
+    font-size: 24px;
+    letter-spacing: 8px;
+  }
+
+  h2 {
+    font-weight: 300;
+    font-size: 28px;
+  }
+
+  p {
+    font-weight: 400;
+    font-size: 14px;
+  }
+
+  button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    border: none;
+    cursor: pointer;
+    background: none;
+  }
+
+  input {
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    border: none;
+    outline: none;
+  }
+
+  @media (min-width: 1024px) {
+    h1 {
+      font-size: 32px;
+    }
+  }
+}
