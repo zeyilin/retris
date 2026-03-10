@@ -2,15 +2,15 @@
 
 .game-board-container {
     position: relative;
-    background-color: var(--bg-grid);
+    background-color: #111;
     border: 2px solid #333;
-    border-radius: var(--radius-container);
+    border-radius: 2px;
     overflow: hidden;
 }
 
 #game-canvas {
     display: block;
-    background-color: var(--bg-grid);
+    background-color: #111;
 }
 
 /* Overlay */
@@ -61,4 +61,3 @@
         filter: brightness(1);
     }
 }
-

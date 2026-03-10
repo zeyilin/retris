@@ -2,7 +2,7 @@
 
 const TETROMINOES = {
     I: {
-        color: '#00d4d4',
+        color: '#00ccff',
         colorName: 'cyan',
         rotations: [
             [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
@@ -12,14 +12,14 @@ const TETROMINOES = {
         ]
     },
     O: {
-        color: '#d4a800',
+        color: '#ffcc00',
         colorName: 'yellow',
         rotations: [
             [[1,1],[1,1]]
         ]
     },
     T: {
-        color: '#8833cc',
+        color: '#9933ff',
         colorName: 'purple',
         rotations: [
             [[0,1,0],[1,1,1],[0,0,0]],
@@ -29,7 +29,7 @@ const TETROMINOES = {
         ]
     },
     S: {
-        color: '#00cc44',
+        color: '#33dd33',
         colorName: 'green',
         rotations: [
             [[0,1,1],[1,1,0],[0,0,0]],
@@ -39,7 +39,7 @@ const TETROMINOES = {
         ]
     },
     Z: {
-        color: '#cc3333',
+        color: '#ff2244',
         colorName: 'red',
         rotations: [
             [[1,1,0],[0,1,1],[0,0,0]],
@@ -49,7 +49,7 @@ const TETROMINOES = {
         ]
     },
     J: {
-        color: '#3366cc',
+        color: '#2255ee',
         colorName: 'blue',
         rotations: [
             [[1,0,0],[1,1,1],[0,0,0]],
@@ -59,7 +59,7 @@ const TETROMINOES = {
         ]
     },
     L: {
-        color: '#cc6600',
+        color: '#ff6600',
         colorName: 'orange',
         rotations: [
             [[0,0,1],[1,1,1],[0,0,0]],
@@ -101,12 +101,12 @@ class Tetromino {
         this.shape = deepClone(TETROMINOES[type].rotations[0]);
         this.color = TETROMINOES[type].color;
         this.colorName = TETROMINOES[type].colorName;
-        
+
         // Starting position (centered at top)
         this.x = type === 'O' ? 4 : 3;
         this.y = type === 'I' ? -1 : 0;
     }
-    
+
     /**
      * Get the shape for a specific rotation
      */
@@ -114,7 +114,7 @@ class Tetromino {
         const rotations = TETROMINOES[this.type].rotations;
         return rotations[index % rotations.length];
     }
-    
+
     /**
      * Rotate the tetromino
      */
@@ -124,26 +124,26 @@ class Tetromino {
         this.rotationIndex = newIndex;
         this.shape = deepClone(rotations[newIndex]);
     }
-    
+
     /**
      * Get wall kicks for a rotation attempt
      */
     getWallKicks(fromRotation, toRotation) {
         // O piece doesn't need wall kicks
         if (this.type === 'O') return [[0, 0]];
-        
+
         const kickData = this.type === 'I' ? WALL_KICKS['I'] : WALL_KICKS['JLSTZ'];
         const key = `${fromRotation}->${toRotation}`;
         return kickData[key] || [[0, 0]];
     }
-    
+
     /**
      * Get the bounding box of the tetromino
      */
     getBounds() {
         let minX = Infinity, maxX = -Infinity;
         let minY = Infinity, maxY = -Infinity;
-        
+
         for (let row = 0; row < this.shape.length; row++) {
             for (let col = 0; col < this.shape[row].length; col++) {
                 if (this.shape[row][col]) {
@@ -154,7 +154,7 @@ class Tetromino {
                 }
             }
         }
-        
+
         return { minX, maxX, minY, maxY };
     }
 }
@@ -167,7 +167,7 @@ class BagRandomizer {
         this.bag = [];
         this.refillBag();
     }
-    
+
     refillBag() {
         this.bag = Object.keys(TETROMINOES);
         // Fisher-Yates shuffle
@@ -176,14 +176,14 @@ class BagRandomizer {
             [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
         }
     }
-    
+
     next() {
         if (this.bag.length === 0) {
             this.refillBag();
         }
         return this.bag.pop();
     }
-    
+
     peek() {
         if (this.bag.length === 0) {
             this.refillBag();
@@ -200,4 +200,3 @@ function getRandomTetromino() {
     const randomType = types[Math.floor(Math.random() * types.length)];
     return new Tetromino(randomType);
 }
-

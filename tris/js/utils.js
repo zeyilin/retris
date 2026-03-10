@@ -100,4 +100,3 @@ function getCSSVar(name) {
 function setCSSVar(name, value) {
     document.documentElement.style.setProperty(name, value);
 }
-

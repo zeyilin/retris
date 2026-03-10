@@ -2,9 +2,26 @@
 
 class Storage {
     constructor() {
-        this.STORAGE_KEY = 'retris_highscores';
+        this.STORAGE_KEY = 'tris_highscores';
+        this.OLD_STORAGE_KEY = 'retris_highscores';
+        this.migrateFromOldKey();
     }
-    
+
+    /**
+     * Migrate scores from old 'retris_highscores' key to new 'tris_highscores' key
+     */
+    migrateFromOldKey() {
+        try {
+            const oldData = localStorage.getItem(this.OLD_STORAGE_KEY);
+            if (oldData && !localStorage.getItem(this.STORAGE_KEY)) {
+                localStorage.setItem(this.STORAGE_KEY, oldData);
+                localStorage.removeItem(this.OLD_STORAGE_KEY);
+            }
+        } catch (e) {
+            console.warn('Could not migrate old scores:', e);
+        }
+    }
+
     /**
      * Get all stored high scores
      */
@@ -17,7 +34,7 @@ class Storage {
             return [];
         }
     }
-    
+
     /**
      * Save a new score
      */
@@ -30,22 +47,22 @@ class Storage {
             level,
             date: new Date().toISOString()
         };
-        
+
         scores.push(newScore);
         scores.sort((a, b) => b.score - a.score);
-        
+
         // Keep top 10
         const topScores = scores.slice(0, 10);
-        
+
         try {
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(topScores));
         } catch (e) {
             console.warn('Could not save to localStorage:', e);
         }
-        
+
         return topScores;
     }
-    
+
     /**
      * Check if a score qualifies for the high score list
      */
@@ -54,7 +71,7 @@ class Storage {
         if (scores.length < 10) return score > 0;
         return score > scores[scores.length - 1].score;
     }
-    
+
     /**
      * Get the rank a score would have
      */
@@ -67,7 +84,7 @@ class Storage {
         }
         return rank;
     }
-    
+
     /**
      * Clear all scores
      */
@@ -78,7 +95,7 @@ class Storage {
             console.warn('Could not clear localStorage:', e);
         }
     }
-    
+
     /**
      * Get the highest score
      */
@@ -87,4 +104,3 @@ class Storage {
         return scores.length > 0 ? scores[0].score : 0;
     }
 }
-

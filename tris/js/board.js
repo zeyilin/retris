@@ -7,16 +7,16 @@ class Board {
         this.grid = this.createEmptyGrid();
         this.clearedLines = []; // Track recently cleared lines for animation
     }
-    
+
     /**
      * Create an empty grid
      */
     createEmptyGrid() {
-        return Array.from({ length: this.height }, () => 
+        return Array.from({ length: this.height }, () =>
             Array(this.width).fill(null)
         );
     }
-    
+
     /**
      * Reset the board
      */
@@ -24,7 +24,7 @@ class Board {
         this.grid = this.createEmptyGrid();
         this.clearedLines = [];
     }
-    
+
     /**
      * Check if a tetromino position is valid
      */
@@ -34,17 +34,17 @@ class Board {
                 if (tetromino.shape[row][col]) {
                     const newX = tetromino.x + col + offsetX;
                     const newY = tetromino.y + row + offsetY;
-                    
+
                     // Check horizontal bounds
                     if (newX < 0 || newX >= this.width) {
                         return false;
                     }
-                    
+
                     // Check bottom bound
                     if (newY >= this.height) {
                         return false;
                     }
-                    
+
                     // Check collision with placed blocks (ignore if above board)
                     if (newY >= 0 && this.grid[newY][newX]) {
                         return false;
@@ -54,7 +54,7 @@ class Board {
         }
         return true;
     }
-    
+
     /**
      * Check if a specific rotation is valid (with wall kicks)
      */
@@ -66,7 +66,7 @@ class Board {
         };
         return this.isValidPosition(tempTetromino);
     }
-    
+
     /**
      * Place a tetromino on the board
      */
@@ -83,7 +83,7 @@ class Board {
             }
         }
     }
-    
+
     /**
      * Check for and clear complete lines
      */
@@ -91,7 +91,7 @@ class Board {
         let linesCleared = 0;
         this.clearedLines = [];
         const newGrid = [];
-        
+
         for (let row = this.height - 1; row >= 0; row--) {
             if (this.grid[row].every(cell => cell !== null)) {
                 linesCleared++;
@@ -100,16 +100,16 @@ class Board {
                 newGrid.unshift([...this.grid[row]]);
             }
         }
-        
+
         // Add empty rows at top
         while (newGrid.length < this.height) {
             newGrid.unshift(Array(this.width).fill(null));
         }
-        
+
         this.grid = newGrid;
         return linesCleared;
     }
-    
+
     /**
      * Get the Y position where a piece would land (ghost piece)
      */
@@ -120,14 +120,14 @@ class Board {
         }
         return ghostY;
     }
-    
+
     /**
      * Check if the game is over (pieces stacked to top)
      */
     isGameOver(tetromino) {
         return !this.isValidPosition(tetromino);
     }
-    
+
     /**
      * Get the height of the stack at a specific column
      */
@@ -139,7 +139,7 @@ class Board {
         }
         return 0;
     }
-    
+
     /**
      * Get the maximum stack height
      */
@@ -150,7 +150,7 @@ class Board {
         }
         return maxHeight;
     }
-    
+
     /**
      * Count the number of holes (empty cells with blocks above)
      */
@@ -169,4 +169,3 @@ class Board {
         return holes;
     }
 }
-

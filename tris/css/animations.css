@@ -144,11 +144,6 @@
     transition: all var(--transition-normal);
 }
 
-/* Touch button press feedback */
-.touch-btn:active {
-    transition: transform 0.05s ease;
-}
-
 /* Menu item hover effect */
 .menu-item {
     transition: all var(--transition-normal);
@@ -217,4 +212,3 @@
         transition-duration: 0.01ms !important;
     }
 }
-

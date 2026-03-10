@@ -7,13 +7,13 @@ class App {
         this.renderer = null;
         this.controls = null;
         this.animationId = null;
-        
+
         // DOM elements cache
         this.elements = {};
-        
+
         this.init();
     }
-    
+
     /**
      * Initialize the application
      */
@@ -24,11 +24,11 @@ class App {
         this.setupGameCallbacks();
         this.setupMenuListeners();
         this.setupResponsive();
-        
+
         // Show menu
         this.showScreen('menu');
     }
-    
+
     /**
      * Cache DOM elements for performance
      */
@@ -38,14 +38,14 @@ class App {
             gameCanvas: document.getElementById('game-canvas'),
             nextCanvas: document.getElementById('next-canvas'),
             nextCanvasMobile: document.getElementById('next-canvas-mobile'),
-            
+
             // Displays
             levelDisplay: document.getElementById('level-display'),
             scoreDisplay: document.getElementById('score-display'),
             mobileLevelDisplay: document.getElementById('mobile-level'),
             mobileScoreDisplay: document.getElementById('mobile-score'),
             finalScoreDisplay: document.getElementById('final-score'),
-            
+
             // Screens
             screens: {
                 menu: document.getElementById('screen-menu'),
@@ -54,26 +54,26 @@ class App {
                 highscores: document.getElementById('screen-highscores'),
                 about: document.getElementById('screen-about')
             },
-            
+
             // Overlays
             pauseOverlay: document.getElementById('pause-overlay'),
-            
+
             // Forms
             scoreForm: document.getElementById('score-form'),
             playerNameInput: document.getElementById('player-name'),
-            
+
             // Containers
             scoresList: document.getElementById('scores-list'),
-            
+
             // Buttons
             menuBtn: document.getElementById('menu-btn'),
             menuBtnMobile: document.getElementById('menu-btn-mobile'),
-            
+
             // Touch hint
             touchHint: document.getElementById('touch-hint')
         };
     }
-    
+
     /**
      * Setup the renderer
      */
@@ -84,14 +84,14 @@ class App {
             this.elements.nextCanvasMobile
         );
     }
-    
+
     /**
      * Setup controls
      */
     setupControls() {
         this.controls = new Controls(this.game);
     }
-    
+
     /**
      * Setup game event callbacks
      */
@@ -99,7 +99,7 @@ class App {
         this.game.onScoreUpdate = (score) => {
             this.updateDisplay();
         };
-        
+
         this.game.onLevelUp = (level) => {
             this.updateDisplay();
             // Add pulse animation to level display
@@ -110,16 +110,16 @@ class App {
                 }, 600);
             }
         };
-        
+
         this.game.onLineClear = (lines, points) => {
             // Could add visual feedback here
         };
-        
+
         this.game.onGameOver = (score, level, lines) => {
             this.handleGameOver(score, level, lines);
         };
     }
-    
+
     /**
      * Setup menu and UI event listeners
      */
@@ -130,20 +130,20 @@ class App {
                 this.handleAction(btn.dataset.action);
             });
         });
-        
+
         // Menu buttons
         if (this.elements.menuBtn) {
             this.elements.menuBtn.addEventListener('click', () => {
                 this.handleMenuPress();
             });
         }
-        
+
         if (this.elements.menuBtnMobile) {
             this.elements.menuBtnMobile.addEventListener('click', () => {
                 this.handleMenuPress();
             });
         }
-        
+
         // Score form submission
         if (this.elements.scoreForm) {
             this.elements.scoreForm.addEventListener('submit', (e) => {
@@ -151,7 +151,7 @@ class App {
                 this.handleScoreSubmit();
             });
         }
-        
+
         // Tab switching
         document.querySelectorAll('.tab').forEach(tab => {
             tab.addEventListener('click', () => {
@@ -161,7 +161,7 @@ class App {
             });
         });
     }
-    
+
     /**
      * Handle menu button press
      */
@@ -172,7 +172,7 @@ class App {
         }
         this.showScreen('menu');
     }
-    
+
     /**
      * Handle action button clicks
      */
@@ -196,7 +196,7 @@ class App {
                 break;
         }
     }
-    
+
     /**
      * Start a new game
      */
@@ -208,7 +208,7 @@ class App {
         this.showTouchHint();
         this.gameLoop();
     }
-    
+
     /**
      * Show touch hint on mobile devices
      */
@@ -217,16 +217,16 @@ class App {
         if (!this.elements.touchHint) return;
         if (!('ontouchstart' in window)) return;
         if (this.touchHintShown) return;
-        
+
         this.touchHintShown = true;
         this.elements.touchHint.classList.add('visible');
-        
+
         // Hide after 3 seconds
         setTimeout(() => {
             this.elements.touchHint.classList.remove('visible');
         }, 3000);
     }
-    
+
     /**
      * Main game loop
      */
@@ -234,17 +234,17 @@ class App {
         if (this.game.state === 'gameover') {
             return;
         }
-        
+
         // Render the game
         this.renderer.render(this.game);
-        
+
         // Update pause overlay if needed
         this.updatePauseOverlay();
-        
+
         // Continue loop
         this.animationId = requestAnimationFrame(() => this.gameLoop());
     }
-    
+
     /**
      * Stop the game loop
      */
@@ -254,32 +254,32 @@ class App {
             this.animationId = null;
         }
     }
-    
+
     /**
      * Handle game over
      */
     handleGameOver(score, level, lines) {
         this.stopGameLoop();
-        
+
         // Final render
         this.renderer.render(this.game);
-        
+
         // Update final score display
         if (this.elements.finalScoreDisplay) {
             this.elements.finalScoreDisplay.textContent = formatNumber(score);
         }
-        
+
         // Clear the name input
         if (this.elements.playerNameInput) {
             this.elements.playerNameInput.value = '';
         }
-        
+
         // Show game over screen
         setTimeout(() => {
             this.showScreen('gameover');
         }, 500);
     }
-    
+
     /**
      * Handle score form submission
      */
@@ -291,14 +291,14 @@ class App {
             this.renderHighScores('local');
         }
     }
-    
+
     /**
      * Update score and level displays
      */
     updateDisplay() {
         const score = formatNumber(this.game.score);
         const level = this.game.level;
-        
+
         // Desktop displays
         if (this.elements.levelDisplay) {
             this.elements.levelDisplay.textContent = level;
@@ -306,7 +306,7 @@ class App {
         if (this.elements.scoreDisplay) {
             this.elements.scoreDisplay.textContent = score;
         }
-        
+
         // Mobile displays
         if (this.elements.mobileLevelDisplay) {
             this.elements.mobileLevelDisplay.textContent = level;
@@ -315,7 +315,7 @@ class App {
             this.elements.mobileScoreDisplay.textContent = score;
         }
     }
-    
+
     /**
      * Update pause overlay visibility
      */
@@ -324,7 +324,7 @@ class App {
             this.elements.pauseOverlay.classList.toggle('hidden', this.game.state !== 'paused');
         }
     }
-    
+
     /**
      * Show a specific screen
      */
@@ -332,41 +332,40 @@ class App {
         Object.values(this.elements.screens).forEach(screen => {
             if (screen) screen.classList.remove('active');
         });
-        
+
         const targetScreen = this.elements.screens[screenId];
         if (targetScreen) {
             targetScreen.classList.add('active');
         }
-        
+
         // Handle game loop based on screen
         if (screenId !== 'game' && this.game.state === 'playing') {
             // Keep game running in background when showing menu
         }
     }
-    
+
     /**
      * Render high scores list
      */
     renderHighScores(type = 'local') {
         const container = this.elements.scoresList;
         if (!container) return;
-        
+
         const scores = type === 'local' ? this.storage.getScores() : [];
-        
+
         if (scores.length === 0) {
             container.innerHTML = '<p class="no-scores">No scores yet. Play to set a record!</p>';
             return;
         }
-        
+
         container.innerHTML = scores.map((score, index) => `
             <div class="score-row">
-                <span class="score-rank">${index + 1}.</span>
-                <span class="score-name">${sanitize(score.name)}</span>
+                <span class="score-rank-name">${index + 1}. ${sanitize(score.name)}</span>
                 <span class="score-value">${formatNumber(score.score)}</span>
             </div>
         `).join('');
     }
-    
+
     /**
      * Setup responsive behavior
      */
@@ -375,16 +374,17 @@ class App {
             const width = window.innerWidth;
             const height = window.innerHeight;
             let cellSize;
-            
+
             if (width <= 768) {
-                // Mobile: fit to available height considering header and controls
-                const availableHeight = height - 150; // Rough estimate for header + controls
-                const availableWidth = width - 20;
-                
+                // Mobile: no sidebar, full width available for game board
+                // Account for mobile header (~40px) and small padding
+                const availableHeight = height - 50;
+                const availableWidth = width - 10;
+
                 const cellByHeight = Math.floor(availableHeight / 20);
                 const cellByWidth = Math.floor(availableWidth / 10);
-                
-                cellSize = Math.min(cellByHeight, cellByWidth, 32);
+
+                cellSize = Math.min(cellByHeight, cellByWidth, 36);
                 cellSize = Math.max(cellSize, 20); // Minimum size
             } else if (width <= 1024) {
                 // Tablet
@@ -393,7 +393,7 @@ class App {
                 // Desktop
                 cellSize = 28;
             }
-            
+
             if (this.renderer) {
                 this.renderer.setCellSize(cellSize);
                 // Re-render if game is active
@@ -402,7 +402,7 @@ class App {
                 }
             }
         }, 100);
-        
+
         window.addEventListener('resize', updateCellSize);
         updateCellSize();
     }
@@ -412,4 +412,3 @@ class App {
 document.addEventListener('DOMContentLoaded', () => {
     window.app = new App();
 });
-

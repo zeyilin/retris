@@ -2,34 +2,39 @@
 
 :root {
     /* Colors */
-    --bg-primary: #0d0d0d;
+    --bg-primary: #0a0a0a;
     --bg-secondary: #1a1a1a;
-    --bg-grid: #232323;
-    --grid-line: #2a2a2a;
-    
-    /* Metal gradient colors */
-    --metal-light: #8a8a8a;
-    --metal-mid: #707070;
-    --metal-dark: #5a5a5a;
-    --metal-shadow: #3a3a3a;
-    
+    --bg-grid: #1a1a1a;
+    --grid-line: #222222;
+
+    /* Brushed metal sidebar colors */
+    --metal-lightest: #c8c8c8;
+    --metal-light: #b8b8b8;
+    --metal-mid: #a0a0a0;
+    --metal-dark: #8a8a8a;
+    --metal-shadow: #6a6a6a;
+    --metal-border: #555555;
+
     /* Text colors */
     --text-primary: #ffffff;
-    --text-secondary: #aaaaaa;
+    --text-secondary: #999999;
     --text-muted: #666666;
-    
-    /* Block Colors with glow */
-    --block-cyan: #00d4d4;
-    --block-yellow: #d4a800;
-    --block-purple: #8833cc;
-    --block-green: #00cc44;
-    --block-red: #cc3333;
-    --block-blue: #3366cc;
-    --block-orange: #cc6600;
-    
+    --text-embossed: #888888;
+    --text-embossed-shadow: rgba(255, 255, 255, 0.6);
+    --text-embossed-dark: rgba(0, 0, 0, 0.4);
+
+    /* Block Colors - bright & saturated like original Tris */
+    --block-cyan: #00ccff;
+    --block-yellow: #ffcc00;
+    --block-purple: #9933ff;
+    --block-green: #33dd33;
+    --block-red: #ff2244;
+    --block-blue: #2255ee;
+    --block-orange: #ff6600;
+
     /* Accent */
     --accent-glow: rgba(255, 255, 255, 0.1);
-    
+
     /* Spacing */
     --space-xs: 4px;
     --space-sm: 8px;
@@ -37,37 +42,37 @@
     --space-lg: 24px;
     --space-xl: 32px;
     --space-2xl: 48px;
-    
-    /* Typography */
-    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+    /* Typography - system font stack only */
+    --font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
     --font-weight-light: 300;
     --font-weight-regular: 400;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
-    
+
     /* Sizing */
     --cell-size: 28px;
     --cell-size-tablet: 24px;
     --cell-size-mobile: 30px;
-    
-    --sidebar-width: 270px;
-    --sidebar-width-tablet: 200px;
-    
+
+    --sidebar-width: 240px;
+    --sidebar-width-tablet: 180px;
+
     /* Borders */
     --radius-sm: 4px;
     --radius-md: 8px;
     --radius-lg: 12px;
-    --radius-container: 12px;
+    --radius-container: 8px;
     --radius-button: 20px;
     --radius-block: 2px;
     --radius-inset: 6px;
-    
+
     /* Shadows */
     --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.5);
     --shadow-block-highlight: inset 1px 1px 0 rgba(255, 255, 255, 0.3);
     --shadow-block-shadow: inset -1px -1px 0 rgba(0, 0, 0, 0.3);
     --shadow-container-glow: 0 0 20px rgba(255, 255, 255, 0.05);
-    
+
     /* Transitions */
     --transition-fast: 100ms ease;
     --transition-normal: 150ms ease;
@@ -89,7 +94,7 @@ html {
 
 body {
     font-family: var(--font-family);
-    background-color: var(--bg-primary);
+    background-color: #000000;
     color: var(--text-primary);
     min-height: 100vh;
     min-height: 100dvh;
@@ -137,4 +142,3 @@ h1, h2, h3 {
 ::selection {
     background-color: rgba(255, 255, 255, 0.2);
 }
-

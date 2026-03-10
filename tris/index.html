@@ -4,11 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0d0d0d">
-    <meta name="description" content="RETRIS - A classic Tetris clone for the browser">
-    <title>RETRIS</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <meta name="description" content="TRIS - A classic Tetris clone for the browser">
+    <title>TRIS</title>
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
@@ -21,7 +18,7 @@
         <div class="screen-too-small">
             <div class="icon">📱↔️</div>
             <h2>Screen Too Small</h2>
-            <p>Please use a device with a wider screen to play RETRIS.</p>
+            <p>Please use a device with a wider screen to play TRIS.</p>
         </div>
         <!-- Main Container -->
         <div class="game-container">
@@ -31,7 +28,7 @@
                 <section id="screen-menu" class="screen active">
                     <div class="menu-box">
                         <div class="menu-logo">
-                            <h1 class="logo">RETRIS</h1>
+                            <h1 class="logo">TRIS</h1>
                         </div>
                         <nav class="menu-items">
                             <button class="menu-item" data-action="new-game">new game</button>
@@ -81,16 +78,18 @@
 
                 <!-- Screen: Game Over -->
                 <section id="screen-gameover" class="screen">
-                    <div class="modal">
-                        <h2 class="modal-title">GAME OVER</h2>
-                        <p class="modal-score">Score: <span id="final-score">0</span></p>
-                        <form id="score-form" class="score-form">
-                            <label for="player-name">Enter your name:</label>
-                            <input type="text" id="player-name" name="name" maxlength="12" autocomplete="off" required>
-                            <button type="submit" class="btn btn-primary">SAVE SCORE</button>
-                        </form>
-                        <button class="btn btn-secondary" data-action="play-again">PLAY AGAIN</button>
-                        <button class="btn btn-outline" data-action="main-menu">MAIN MENU</button>
+                    <div class="modal-backdrop">
+                        <div class="modal">
+                            <h2 class="modal-title">GAME OVER</h2>
+                            <p class="modal-score">Score: <span id="final-score">0</span></p>
+                            <form id="score-form" class="score-form">
+                                <label for="player-name">Enter your name:</label>
+                                <input type="text" id="player-name" name="name" maxlength="12" autocomplete="off" placeholder="Player name" required>
+                                <button type="submit" class="btn btn-primary">SAVE SCORE</button>
+                            </form>
+                            <button class="btn btn-outline" data-action="play-again">PLAY AGAIN</button>
+                            <button class="btn btn-outline" data-action="main-menu">MAIN MENU</button>
+                        </div>
                     </div>
                 </section>
 
@@ -126,7 +125,7 @@
                                 <span class="icon-block blue"></span>
                             </div>
                         </div>
-                        <h2 class="about-title">RETRIS</h2>
+                        <h2 class="about-title">TRIS</h2>
                         <p class="about-version">version 1.1</p>
                         <p class="about-description">One of my favorite apps in the early iPhone App Store era was <a href="https://www.reddit.com/r/Tetris/comments/nfnnr/tris_greatest_tetris_clone_ever_for_iphone/" target="_blank" rel="noopener">Tris</a>. I wanted to create an homage to the game by hosting something similar here. Enjoy!</p>
                         <div class="controls-info">
@@ -156,20 +155,20 @@
             <!-- Sidebar (Right Panel - Desktop only) -->
             <aside class="sidebar">
                 <div class="sidebar-logo">
-                    <h1 class="logo">RETRIS</h1>
+                    <h1 class="logo">TRIS</h1>
                 </div>
-                
+
                 <div class="sidebar-content">
                     <div class="info-display">
                         <span class="info-label">LEVEL</span>
                         <div class="info-value" id="level-display">1</div>
                     </div>
-                    
+
                     <div class="info-display">
                         <span class="info-label">SCORE</span>
                         <div class="info-value" id="score-display">0</div>
                     </div>
-                    
+
                     <div class="info-display info-display--large">
                         <span class="info-label">NEXT PIECE</span>
                         <div class="info-value next-piece-value">
@@ -177,7 +176,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <button class="btn btn-menu" id="menu-btn">M E N U</button>
             </aside>
         </div>
@@ -200,39 +199,6 @@
             </div>
             <button class="btn btn-menu-mobile" id="menu-btn-mobile">MENU</button>
         </header>
-
-        <!-- Mobile Controls (visible on mobile only) -->
-        <div class="mobile-controls">
-            <div class="mobile-controls-row">
-                <button class="touch-btn" data-control="left" aria-label="Move Left">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M15 18l-6-6 6-6"/>
-                    </svg>
-                </button>
-                <button class="touch-btn" data-control="rotate" aria-label="Rotate">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M23 4v6h-6M1 20v-6h6"/>
-                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-                    </svg>
-                </button>
-                <button class="touch-btn" data-control="down" aria-label="Soft Drop">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M6 9l6 6 6-6"/>
-                    </svg>
-                </button>
-                <button class="touch-btn" data-control="right" aria-label="Move Right">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 18l6-6-6-6"/>
-                    </svg>
-                </button>
-            </div>
-            <button class="touch-btn touch-btn--wide" data-control="drop" aria-label="Hard Drop">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>
-                </svg>
-                DROP
-            </button>
-        </div>
     </div>
 
     <script src="js/utils.js"></script>
@@ -245,4 +211,3 @@
     <script src="js/main.js"></script>
 </body>
 </html>
-

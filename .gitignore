@@ -1,0 +1,14 @@
+# OS files
+.DS_Store
+
+# Reference/media files
+ref/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.mp4
+*.mov
+*.mp3
+*.wav
