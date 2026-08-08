@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0d0d0d">
-    <meta name="description" content="TRIS - A classic Tetris clone for the browser">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="TRIS — a faithful touch-first tribute to the iPhone classic">
     <title>TRIS</title>
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/layout.css">
@@ -14,12 +16,6 @@
 </head>
 <body>
     <div id="app">
-        <!-- Screen too small warning -->
-        <div class="screen-too-small">
-            <div class="icon">📱↔️</div>
-            <h2>Screen Too Small</h2>
-            <p>Please use a device with a wider screen to play TRIS.</p>
-        </div>
         <!-- Main Container -->
         <div class="game-container">
             <!-- Game Area (Left Panel) -->
@@ -27,35 +23,20 @@
                 <!-- Screen: Menu -->
                 <section id="screen-menu" class="screen active">
                     <div class="menu-box">
-                        <div class="menu-logo">
-                            <h1 class="logo">TRIS</h1>
-                        </div>
                         <nav class="menu-items">
+                            <button class="menu-item hidden" data-action="resume">resume</button>
                             <button class="menu-item" data-action="new-game">new game</button>
                             <button class="menu-item" data-action="high-scores">high scores</button>
                             <button class="menu-item" data-action="about">about</button>
                         </nav>
                         <div class="menu-decoration" aria-hidden="true">
-                            <div class="deco-row">
-                                <span class="deco-block cyan"></span>
-                                <span class="deco-block cyan"></span>
-                                <span class="deco-block yellow"></span>
-                                <span class="deco-block yellow"></span>
-                            </div>
-                            <div class="deco-row">
-                                <span class="deco-block purple"></span>
-                                <span class="deco-block purple"></span>
-                                <span class="deco-block green"></span>
-                                <span class="deco-block red"></span>
-                            </div>
-                            <div class="deco-row">
-                                <span class="deco-block red"></span>
-                                <span class="deco-block blue"></span>
-                                <span class="deco-block blue"></span>
-                                <span class="deco-block orange"></span>
-                                <span class="deco-block orange"></span>
-                                <span class="deco-block cyan"></span>
-                            </div>
+                            <span class="deco-block blue d01"></span><span class="deco-block blue d02"></span>
+                            <span class="deco-block green d03"></span><span class="deco-block green d04"></span>
+                            <span class="deco-block yellow d05"></span><span class="deco-block yellow d06"></span><span class="deco-block yellow d07"></span>
+                            <span class="deco-block cyan d08"></span><span class="deco-block cyan d09"></span><span class="deco-block cyan d10"></span><span class="deco-block cyan d11"></span>
+                            <span class="deco-block red d12"></span><span class="deco-block red d13"></span><span class="deco-block red d14"></span>
+                            <span class="deco-block purple d15"></span><span class="deco-block purple d16"></span><span class="deco-block purple d17"></span><span class="deco-block purple d18"></span>
+                            <span class="deco-block orange d19"></span><span class="deco-block orange d20"></span>
                         </div>
                     </div>
                 </section>
@@ -68,27 +49,19 @@
                             <span>PAUSED</span>
                         </div>
                     </div>
-                    <div id="touch-hint" class="touch-hint">
-                        <span>↔ Drag to move</span>
-                        <span>↓ Drag down to drop</span>
-                        <span>⚡ Swipe fast to hard drop</span>
-                        <span>👆 Tap to rotate</span>
-                    </div>
                 </section>
 
                 <!-- Screen: Game Over -->
                 <section id="screen-gameover" class="screen">
                     <div class="modal-backdrop">
                         <div class="modal">
-                            <h2 class="modal-title">GAME OVER</h2>
+                            <h2 class="modal-title">GAME<br>OVER</h2>
                             <p class="modal-score">Score: <span id="final-score">0</span></p>
                             <form id="score-form" class="score-form">
                                 <label for="player-name">Enter your name:</label>
-                                <input type="text" id="player-name" name="name" maxlength="12" autocomplete="off" placeholder="Player name" required>
-                                <button type="submit" class="btn btn-primary">SAVE SCORE</button>
+                                <input type="text" id="player-name" name="name" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="your name" required>
+                                <button type="submit" class="gameover-submit">done</button>
                             </form>
-                            <button class="btn btn-outline" data-action="play-again">PLAY AGAIN</button>
-                            <button class="btn btn-outline" data-action="main-menu">MAIN MENU</button>
                         </div>
                     </div>
                 </section>
@@ -96,15 +69,14 @@
                 <!-- Screen: High Scores -->
                 <section id="screen-highscores" class="screen">
                     <div class="highscores-container">
-                        <h2 class="screen-title">HIGH SCORES</h2>
+                        <h2 class="screen-title">HIGH<br>SCORES</h2>
                         <div class="scores-list" id="scores-list">
                             <!-- Scores rendered dynamically -->
                         </div>
                         <div class="tabs">
-                            <button class="tab active" data-tab="local">LOCAL</button>
-                            <button class="tab" data-tab="global">GLOBAL</button>
+                            <button class="tab active" data-tab="local">local</button>
+                            <button class="tab" data-tab="global">global</button>
                         </div>
-                        <button class="btn btn-primary btn-back" data-action="main-menu">M E N U</button>
                     </div>
                 </section>
 
@@ -127,32 +99,14 @@
                         </div>
                         <h2 class="about-title">TRIS</h2>
                         <p class="about-version">version 1.1</p>
-                        <p class="about-description">One of my favorite apps in the early iPhone App Store era was <a href="https://www.reddit.com/r/Tetris/comments/nfnnr/tris_greatest_tetris_clone_ever_for_iphone/" target="_blank" rel="noopener">Tris</a>. I wanted to create an homage to the game by hosting something similar here. Enjoy!</p>
-                        <div class="controls-info">
-                            <h3>Controls:</h3>
-                            <ul>
-                                <li><kbd>←</kbd> <kbd>→</kbd> Move piece</li>
-                                <li><kbd>↑</kbd> Rotate</li>
-                                <li><kbd>↓</kbd> Soft drop (+1 pt)</li>
-                                <li><kbd>Space</kbd> Hard drop (+2 pt/cell)</li>
-                                <li><kbd>P</kbd> Pause</li>
-                            </ul>
-                        </div>
-                        <div class="controls-info">
-                            <h3>Classic Scoring:</h3>
-                            <ul>
-                                <li>Single: 40 × level</li>
-                                <li>Double: 100 × level</li>
-                                <li>Triple: 300 × level</li>
-                                <li>Tetris: 1200 × level</li>
-                            </ul>
-                        </div>
-                        <button class="btn btn-primary btn-back" data-action="main-menu">M E N U</button>
+                        <p class="about-description">Original game by<br><strong>Noah Witherspoon</strong></p>
+                        <p class="about-description about-thanks">A lovingly rebuilt tribute to an early iPhone classic, made for everyone who remembers how natural it felt.</p>
+                        <p class="about-gesture">drag to move · tap to rotate<br>flick down to drop</p>
                     </div>
                 </section>
             </main>
 
-            <!-- Sidebar (Right Panel - Desktop only) -->
+            <!-- Persistent instrument rail -->
             <aside class="sidebar">
                 <div class="sidebar-logo">
                     <h1 class="logo">TRIS</h1>
@@ -161,12 +115,12 @@
                 <div class="sidebar-content">
                     <div class="info-display">
                         <span class="info-label">LEVEL</span>
-                        <div class="info-value" id="level-display">1</div>
+                        <div class="info-value" id="level-display"></div>
                     </div>
 
                     <div class="info-display">
                         <span class="info-label">SCORE</span>
-                        <div class="info-value" id="score-display">0</div>
+                        <div class="info-value" id="score-display"></div>
                     </div>
 
                     <div class="info-display info-display--large">
@@ -177,28 +131,9 @@
                     </div>
                 </div>
 
-                <button class="btn btn-menu" id="menu-btn">M E N U</button>
+                <button class="btn btn-menu" id="menu-btn" aria-label="Open menu">MENU</button>
             </aside>
         </div>
-
-        <!-- Mobile Header (visible on mobile only) -->
-        <header class="mobile-header">
-            <div class="mobile-stats">
-                <div class="mobile-stat">
-                    <span class="stat-label">L</span>
-                    <span class="stat-value" id="mobile-level">1</span>
-                </div>
-                <div class="mobile-stat">
-                    <span class="stat-label">S</span>
-                    <span class="stat-value" id="mobile-score">0</span>
-                </div>
-                <div class="mobile-stat">
-                    <span class="stat-label">N</span>
-                    <canvas id="next-canvas-mobile" width="48" height="28"></canvas>
-                </div>
-            </div>
-            <button class="btn btn-menu-mobile" id="menu-btn-mobile">MENU</button>
-        </header>
     </div>
 
     <script src="js/utils.js"></script>

@@ -1,85 +1,22 @@
-/* main.css - CSS Variables and Base Styles */
-
+/* Core palette and reset — scaled from the original 320 × 460 Tris artwork. */
 :root {
-    /* Colors */
-    --bg-primary: #0a0a0a;
-    --bg-secondary: #1a1a1a;
-    --bg-grid: #1a1a1a;
-    --grid-line: #222222;
-
-    /* Brushed metal sidebar colors */
-    --metal-lightest: #c8c8c8;
-    --metal-light: #b8b8b8;
-    --metal-mid: #a0a0a0;
-    --metal-dark: #8a8a8a;
-    --metal-shadow: #6a6a6a;
-    --metal-border: #555555;
-
-    /* Text colors */
-    --text-primary: #ffffff;
-    --text-secondary: #999999;
-    --text-muted: #666666;
-    --text-embossed: #888888;
-    --text-embossed-shadow: rgba(255, 255, 255, 0.6);
-    --text-embossed-dark: rgba(0, 0, 0, 0.4);
-
-    /* Block Colors - bright & saturated like original Tris */
-    --block-cyan: #00ccff;
-    --block-yellow: #ffcc00;
-    --block-purple: #9933ff;
-    --block-green: #33dd33;
-    --block-red: #ff2244;
-    --block-blue: #2255ee;
-    --block-orange: #ff6600;
-
-    /* Accent */
-    --accent-glow: rgba(255, 255, 255, 0.1);
-
-    /* Spacing */
-    --space-xs: 4px;
-    --space-sm: 8px;
-    --space-md: 16px;
-    --space-lg: 24px;
-    --space-xl: 32px;
-    --space-2xl: 48px;
-
-    /* Typography - system font stack only */
-    --font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    --font-weight-light: 300;
-    --font-weight-regular: 400;
-    --font-weight-medium: 500;
-    --font-weight-semibold: 600;
-
-    /* Sizing */
-    --cell-size: 28px;
-    --cell-size-tablet: 24px;
-    --cell-size-mobile: 30px;
-
-    --sidebar-width: 240px;
-    --sidebar-width-tablet: 180px;
-
-    /* Borders */
-    --radius-sm: 4px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --radius-container: 8px;
-    --radius-button: 20px;
-    --radius-block: 2px;
-    --radius-inset: 6px;
-
-    /* Shadows */
-    --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.5);
-    --shadow-block-highlight: inset 1px 1px 0 rgba(255, 255, 255, 0.3);
-    --shadow-block-shadow: inset -1px -1px 0 rgba(0, 0, 0, 0.3);
-    --shadow-container-glow: 0 0 20px rgba(255, 255, 255, 0.05);
-
-    /* Transitions */
-    --transition-fast: 100ms ease;
-    --transition-normal: 150ms ease;
-    --transition-slow: 200ms ease;
+    --black: #000;
+    --playfield: #17191a;
+    --metal-light: #b9bab8;
+    --metal-mid: #9b9c9a;
+    --metal-dark: #777876;
+    --ink: #4e4e4d;
+    --white: #f7f7f4;
+    --cyan: #27c9ed;
+    --yellow: #ffd20e;
+    --purple: #8a53dc;
+    --green: #55dc2d;
+    --red: #ed3d58;
+    --blue: #2864d9;
+    --orange: #ff7436;
+    --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-/* Reset */
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
@@ -87,58 +24,81 @@
 }
 
 html {
-    font-size: 16px;
+    width: 100%;
+    height: 100%;
+    background: var(--black);
+    font-family: var(--font);
+    /* One rem is one percent of the classic 460-unit composition. JavaScript
+       replaces this approximation with the exact rendered height. */
+    font-size: max(1px, min(calc(1.4375vw - .8625px), calc(1vh - .6px)));
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
 }
 
 body {
-    font-family: var(--font-family);
-    background-color: #000000;
-    color: var(--text-primary);
-    min-height: 100vh;
+    width: 100%;
+    min-height: 100%;
     min-height: 100dvh;
     overflow: hidden;
-    touch-action: manipulation;
-    line-height: 1.5;
+    background: var(--black);
+    color: var(--white);
+    overscroll-behavior: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 #app {
-    width: 100%;
+    --frame-padding: clamp(16px, 2vmin, 30px);
+    --frame-top: max(env(safe-area-inset-top, 0px), var(--frame-padding));
+    --frame-right: max(env(safe-area-inset-right, 0px), var(--frame-padding));
+    --frame-bottom: max(env(safe-area-inset-bottom, 0px), var(--frame-padding));
+    --frame-left: max(env(safe-area-inset-left, 0px), var(--frame-padding));
+    width: 100vw;
     height: 100vh;
     height: 100dvh;
-    display: flex;
-    flex-direction: column;
+    padding: var(--frame-top) var(--frame-right) var(--frame-bottom) var(--frame-left);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    container-type: size;
+    background: #000;
+}
+
+button,
+input {
+    font: inherit;
 }
 
 button {
-    font-family: inherit;
-    cursor: pointer;
-    border: none;
-    background: none;
+    border: 0;
     color: inherit;
+    background: none;
+    cursor: pointer;
 }
 
-input {
-    font-family: inherit;
+button:focus-visible {
+    outline: .24rem solid rgba(255, 255, 255, .9);
+    outline-offset: .38rem;
 }
 
 ul {
     list-style: none;
 }
 
-/* Typography */
-h1, h2, h3 {
-    font-weight: var(--font-weight-light);
-    letter-spacing: 4px;
-}
-
-/* Utility */
 .hidden {
     display: none !important;
 }
 
-/* Selection */
 ::selection {
-    background-color: rgba(255, 255, 255, 0.2);
+    color: #111;
+    background: rgba(255, 255, 255, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

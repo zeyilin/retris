@@ -15,6 +15,7 @@ class Game {
         this.lockDelay = 500; // ms before piece locks after landing
         this.lockTimer = null;
         this.isLocking = false;
+        this.revision = 0;
 
         // Callbacks for events
         this.onScoreUpdate = null;
@@ -71,6 +72,7 @@ class Game {
         this.nextPiece = new Tetromino(this.bagRandomizer.next());
 
         this.state = 'playing';
+        this.revision++;
         this.startDropTimer();
     }
 
@@ -138,6 +140,7 @@ class Game {
 
         if (this.board.isValidPosition(this.currentPiece, -1, 0)) {
             this.currentPiece.x--;
+            this.revision++;
             this.resetLockDelay();
             return true;
         }
@@ -152,6 +155,7 @@ class Game {
 
         if (this.board.isValidPosition(this.currentPiece, 1, 0)) {
             this.currentPiece.x++;
+            this.revision++;
             this.resetLockDelay();
             return true;
         }
@@ -166,6 +170,7 @@ class Game {
 
         if (this.board.isValidPosition(this.currentPiece, 0, 1)) {
             this.currentPiece.y++;
+            this.revision++;
             return true;
         }
         return false;
@@ -226,6 +231,7 @@ class Game {
                 this.currentPiece.shape = deepClone(rotations[newRotation]);
                 this.currentPiece.x += kickX;
                 this.currentPiece.y += kickY;
+                this.revision++;
                 this.resetLockDelay();
                 return true;
             }
@@ -250,6 +256,8 @@ class Game {
      */
     lockPiece() {
         if (!this.currentPiece) return;
+
+        this.revision++;
 
         // Place the piece on the board
         this.board.placeTetromino(this.currentPiece);
@@ -295,6 +303,7 @@ class Game {
      */
     gameOver() {
         this.state = 'gameover';
+        this.revision++;
         this.stopDropTimer();
         if (this.lockTimer) {
             clearTimeout(this.lockTimer);
@@ -309,9 +318,11 @@ class Game {
     pause() {
         if (this.state === 'playing') {
             this.state = 'paused';
+            this.revision++;
             this.stopDropTimer();
         } else if (this.state === 'paused') {
             this.state = 'playing';
+            this.revision++;
             this.startDropTimer();
         }
     }

@@ -7,6 +7,8 @@ class App {
         this.renderer = null;
         this.controls = null;
         this.animationId = null;
+        this.gameOverTimer = null;
+        this.lastRenderedRevision = -1;
 
         // DOM elements cache
         this.elements = {};
@@ -19,6 +21,7 @@ class App {
      */
     init() {
         this.cacheElements();
+        this.syncInterfaceScale();
         this.setupRenderer();
         this.setupControls();
         this.setupGameCallbacks();
@@ -37,13 +40,10 @@ class App {
             // Canvases
             gameCanvas: document.getElementById('game-canvas'),
             nextCanvas: document.getElementById('next-canvas'),
-            nextCanvasMobile: document.getElementById('next-canvas-mobile'),
 
             // Displays
             levelDisplay: document.getElementById('level-display'),
             scoreDisplay: document.getElementById('score-display'),
-            mobileLevelDisplay: document.getElementById('mobile-level'),
-            mobileScoreDisplay: document.getElementById('mobile-score'),
             finalScoreDisplay: document.getElementById('final-score'),
 
             // Screens
@@ -63,15 +63,30 @@ class App {
             playerNameInput: document.getElementById('player-name'),
 
             // Containers
+            gameContainer: document.querySelector('.game-container'),
             scoresList: document.getElementById('scores-list'),
 
             // Buttons
             menuBtn: document.getElementById('menu-btn'),
-            menuBtnMobile: document.getElementById('menu-btn-mobile'),
-
-            // Touch hint
-            touchHint: document.getElementById('touch-hint')
+            resumeButton: document.querySelector('[data-action="resume"]')
         };
+    }
+
+    /** Keep rem-based interface measurements tied to 1% of the composition. */
+    syncInterfaceScale() {
+        const supportsContainerUnits = window.CSS?.supports?.('width', '1cqw') === true;
+        if (!supportsContainerUnits) {
+            const app = document.getElementById('app');
+            const styles = getComputedStyle(app);
+            const availableWidth = app.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+            const availableHeight = app.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom);
+            const height = Math.min(availableHeight, availableWidth * 460 / 320);
+            this.elements.gameContainer.style.width = `${height * 320 / 460}px`;
+            this.elements.gameContainer.style.height = `${height}px`;
+        }
+
+        const height = this.elements.gameContainer?.getBoundingClientRect().height;
+        if (height) document.documentElement.style.fontSize = `${height / 100}px`;
     }
 
     /**
@@ -80,8 +95,7 @@ class App {
     setupRenderer() {
         this.renderer = new Renderer(
             this.elements.gameCanvas,
-            this.elements.nextCanvas,
-            this.elements.nextCanvasMobile
+            this.elements.nextCanvas
         );
     }
 
@@ -112,7 +126,14 @@ class App {
         };
 
         this.game.onLineClear = (lines, points) => {
-            // Could add visual feedback here
+            this.elements.gameCanvas.classList.remove('line-clear-flash');
+            void this.elements.gameCanvas.offsetWidth;
+            this.elements.gameCanvas.classList.add('line-clear-flash');
+            if (navigator.vibrate) navigator.vibrate(lines === 4 ? [20, 25, 35] : 18);
+        };
+
+        this.game.onPiecePlace = () => {
+            if (navigator.vibrate) navigator.vibrate(6);
         };
 
         this.game.onGameOver = (score, level, lines) => {
@@ -134,12 +155,6 @@ class App {
         // Menu buttons
         if (this.elements.menuBtn) {
             this.elements.menuBtn.addEventListener('click', () => {
-                this.handleMenuPress();
-            });
-        }
-
-        if (this.elements.menuBtnMobile) {
-            this.elements.menuBtnMobile.addEventListener('click', () => {
                 this.handleMenuPress();
             });
         }
@@ -166,10 +181,12 @@ class App {
      * Handle menu button press
      */
     handleMenuPress() {
+        this.clearGameOverTimer();
         if (this.game.state === 'playing') {
             this.game.pause();
             this.updatePauseOverlay();
         }
+        this.stopGameLoop();
         this.showScreen('menu');
     }
 
@@ -178,6 +195,14 @@ class App {
      */
     handleAction(action) {
         switch (action) {
+            case 'resume':
+                if (this.game.state === 'paused') {
+                    this.game.pause();
+                    this.showScreen('game');
+                    this.updatePauseOverlay();
+                    this.gameLoop();
+                }
+                break;
             case 'new-game':
                 this.startGame();
                 break;
@@ -201,30 +226,14 @@ class App {
      * Start a new game
      */
     startGame() {
+        this.clearGameOverTimer();
+        this.stopGameLoop();
         this.game.start();
+        this.lastRenderedRevision = -1;
         this.showScreen('game');
         this.updateDisplay();
         this.updatePauseOverlay();
-        this.showTouchHint();
         this.gameLoop();
-    }
-
-    /**
-     * Show touch hint on mobile devices
-     */
-    showTouchHint() {
-        // Only show on touch devices and if not shown before this session
-        if (!this.elements.touchHint) return;
-        if (!('ontouchstart' in window)) return;
-        if (this.touchHintShown) return;
-
-        this.touchHintShown = true;
-        this.elements.touchHint.classList.add('visible');
-
-        // Hide after 3 seconds
-        setTimeout(() => {
-            this.elements.touchHint.classList.remove('visible');
-        }, 3000);
     }
 
     /**
@@ -235,8 +244,10 @@ class App {
             return;
         }
 
-        // Render the game
-        this.renderer.render(this.game);
+        if (this.lastRenderedRevision !== this.game.revision) {
+            this.renderer.render(this.game);
+            this.lastRenderedRevision = this.game.revision;
+        }
 
         // Update pause overlay if needed
         this.updatePauseOverlay();
@@ -252,6 +263,13 @@ class App {
         if (this.animationId) {
             cancelAnimationFrame(this.animationId);
             this.animationId = null;
+        }
+    }
+
+    clearGameOverTimer() {
+        if (this.gameOverTimer) {
+            clearTimeout(this.gameOverTimer);
+            this.gameOverTimer = null;
         }
     }
 
@@ -275,8 +293,15 @@ class App {
         }
 
         // Show game over screen
-        setTimeout(() => {
+        this.clearGameOverTimer();
+        this.gameOverTimer = setTimeout(() => {
+            this.gameOverTimer = null;
+            if (this.game.state !== 'gameover') return;
             this.showScreen('gameover');
+            if (this.elements.levelDisplay) this.elements.levelDisplay.textContent = '';
+            if (this.elements.scoreDisplay) this.elements.scoreDisplay.textContent = '';
+            this.renderer.clearNextPiece();
+            this.elements.playerNameInput?.focus({ preventScroll: true });
         }, 500);
     }
 
@@ -307,13 +332,6 @@ class App {
             this.elements.scoreDisplay.textContent = score;
         }
 
-        // Mobile displays
-        if (this.elements.mobileLevelDisplay) {
-            this.elements.mobileLevelDisplay.textContent = level;
-        }
-        if (this.elements.mobileScoreDisplay) {
-            this.elements.mobileScoreDisplay.textContent = score;
-        }
     }
 
     /**
@@ -336,6 +354,11 @@ class App {
         const targetScreen = this.elements.screens[screenId];
         if (targetScreen) {
             targetScreen.classList.add('active');
+        }
+
+        if (this.elements.resumeButton) {
+            const canResume = screenId === 'menu' && this.game.state === 'paused' && this.game.currentPiece;
+            this.elements.resumeButton.classList.toggle('hidden', !canResume);
         }
 
         // Handle game loop based on screen
@@ -370,41 +393,35 @@ class App {
      * Setup responsive behavior
      */
     setupResponsive() {
-        const updateCellSize = debounce(() => {
-            const width = window.innerWidth;
-            const height = window.innerHeight;
-            let cellSize;
-
-            if (width <= 768) {
-                // Mobile: no sidebar, full width available for game board
-                // Account for mobile header (~40px) and small padding
-                const availableHeight = height - 50;
-                const availableWidth = width - 10;
-
-                const cellByHeight = Math.floor(availableHeight / 20);
-                const cellByWidth = Math.floor(availableWidth / 10);
-
-                cellSize = Math.min(cellByHeight, cellByWidth, 36);
-                cellSize = Math.max(cellSize, 20); // Minimum size
-            } else if (width <= 1024) {
-                // Tablet
-                cellSize = 24;
-            } else {
-                // Desktop
-                cellSize = 28;
-            }
-
-            if (this.renderer) {
-                this.renderer.setCellSize(cellSize);
-                // Re-render if game is active
+        let resizeFrame = null;
+        const resize = () => {
+            cancelAnimationFrame(resizeFrame);
+            resizeFrame = requestAnimationFrame(() => {
+                this.syncInterfaceScale();
+                this.renderer.updateCanvasSize();
+                this.controls.updateCellSize();
+                this.lastRenderedRevision = -1;
                 if (this.game.state === 'playing' || this.game.state === 'paused') {
                     this.renderer.render(this.game);
+                } else if (this.game.state === 'gameover') {
+                    this.renderer.clearNextPiece();
                 }
-            }
-        }, 100);
+            });
+        };
 
-        window.addEventListener('resize', updateCellSize);
-        updateCellSize();
+        if ('ResizeObserver' in window) {
+            this.resizeObserver = new ResizeObserver(resize);
+            this.resizeObserver.observe(this.elements.gameContainer);
+        } else {
+            window.addEventListener('resize', resize);
+        }
+        resize();
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && this.game.state === 'playing') {
+                this.handleMenuPress();
+            }
+        });
     }
 }
 

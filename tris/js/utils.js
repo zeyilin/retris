@@ -11,7 +11,7 @@ function clamp(value, min, max) {
  * Format a number with locale-specific separators
  */
 function formatNumber(num) {
-    return num.toLocaleString();
+    return String(num);
 }
 
 /**

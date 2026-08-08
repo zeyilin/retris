@@ -2,7 +2,7 @@
 
 const TETROMINOES = {
     I: {
-        color: '#00ccff',
+        color: '#27c9ed',
         colorName: 'cyan',
         rotations: [
             [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
@@ -12,14 +12,14 @@ const TETROMINOES = {
         ]
     },
     O: {
-        color: '#ffcc00',
+        color: '#ffd20e',
         colorName: 'yellow',
         rotations: [
             [[1,1],[1,1]]
         ]
     },
     T: {
-        color: '#9933ff',
+        color: '#8a53dc',
         colorName: 'purple',
         rotations: [
             [[0,1,0],[1,1,1],[0,0,0]],
@@ -29,7 +29,7 @@ const TETROMINOES = {
         ]
     },
     S: {
-        color: '#33dd33',
+        color: '#55dc2d',
         colorName: 'green',
         rotations: [
             [[0,1,1],[1,1,0],[0,0,0]],
@@ -39,7 +39,7 @@ const TETROMINOES = {
         ]
     },
     Z: {
-        color: '#ff2244',
+        color: '#ed3d58',
         colorName: 'red',
         rotations: [
             [[1,1,0],[0,1,1],[0,0,0]],
@@ -49,7 +49,7 @@ const TETROMINOES = {
         ]
     },
     J: {
-        color: '#2255ee',
+        color: '#2864d9',
         colorName: 'blue',
         rotations: [
             [[1,0,0],[1,1,1],[0,0,0]],
@@ -59,7 +59,7 @@ const TETROMINOES = {
         ]
     },
     L: {
-        color: '#ff6600',
+        color: '#ff7436',
         colorName: 'orange',
         rotations: [
             [[0,0,1],[1,1,1],[0,0,0]],
@@ -69,6 +69,19 @@ const TETROMINOES = {
         ]
     }
 };
+
+// Unlike later guideline Tetris games, Tris did not permanently bind a
+// tetromino shape to one color. The changing candy-color combinations are a
+// small but unmistakable part of the original game's character.
+const TRIS_BLOCK_COLORS = [
+    { color: '#27c9ed', name: 'cyan' },
+    { color: '#ffd20e', name: 'yellow' },
+    { color: '#8a53dc', name: 'purple' },
+    { color: '#55dc2d', name: 'green' },
+    { color: '#ed3d58', name: 'red' },
+    { color: '#2864d9', name: 'blue' },
+    { color: '#ff7436', name: 'orange' }
+];
 
 // SRS (Super Rotation System) wall kick data
 const WALL_KICKS = {
@@ -99,8 +112,9 @@ class Tetromino {
         this.type = type;
         this.rotationIndex = 0;
         this.shape = deepClone(TETROMINOES[type].rotations[0]);
-        this.color = TETROMINOES[type].color;
-        this.colorName = TETROMINOES[type].colorName;
+        const colorChoice = TRIS_BLOCK_COLORS[Math.floor(Math.random() * TRIS_BLOCK_COLORS.length)];
+        this.color = colorChoice.color;
+        this.colorName = colorChoice.name;
 
         // Starting position (centered at top)
         this.x = type === 'O' ? 4 : 3;

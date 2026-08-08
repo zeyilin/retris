@@ -1,138 +1,177 @@
-// renderer.js - Canvas Rendering
+// renderer.js - Retina-aware rendering for the original Tris visual language.
 
 class Renderer {
-    constructor(canvas, nextCanvas, nextCanvasMobile = null) {
+    constructor(canvas, nextCanvas) {
         this.canvas = canvas;
-        this.ctx = canvas.getContext('2d');
+        this.ctx = canvas.getContext('2d', { alpha: false });
         this.nextCanvas = nextCanvas;
         this.nextCtx = nextCanvas.getContext('2d');
-        this.nextCanvasMobile = nextCanvasMobile;
-        this.nextCtxMobile = nextCanvasMobile ? nextCanvasMobile.getContext('2d') : null;
-
-        this.cellSize = 28;
         this.boardWidth = 10;
         this.boardHeight = 20;
-
-        // Dark board colors matching original Tris
-        this.colors = {
-            background: '#181818',
-            gridLineLight: '#222222',
-            gridLineDark: '#141414'
-        };
-
+        this.logicalWidth = 230;
+        this.logicalHeight = 460;
+        this.nextLogicalWidth = 70;
+        this.nextLogicalHeight = 77;
+        this.cellSize = 23;
+        this.pixelRatio = 1;
+        this.boardTexture = null;
         this.updateCanvasSize();
     }
 
-    /**
-     * Set cell size and update canvas dimensions
-     */
-    setCellSize(size) {
-        this.cellSize = size;
+    setCellSize() {
+        // Kept for compatibility. The board now derives its size from the
+        // shared 230:90 layout rather than using breakpoint-specific pixels.
         this.updateCanvasSize();
     }
 
-    /**
-     * Update canvas dimensions based on cell size
-     */
     updateCanvasSize() {
-        this.canvas.width = this.boardWidth * this.cellSize;
-        this.canvas.height = this.boardHeight * this.cellSize;
+        const gameArea = this.canvas.closest('.game-area');
+        const areaRect = gameArea ? gameArea.getBoundingClientRect() : null;
+        const width = areaRect && areaRect.width ? areaRect.width : 230;
+        const height = areaRect && areaRect.height ? areaRect.height : width * 2;
 
-        // Update container size to match
-        const container = this.canvas.parentElement;
-        if (container) {
-            container.style.width = `${this.canvas.width}px`;
-            container.style.height = `${this.canvas.height}px`;
+        this.logicalWidth = width;
+        this.logicalHeight = height;
+        this.cellSize = width / this.boardWidth;
+        this.pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
+
+        this.resizeCanvas(this.canvas, this.ctx, width, height, this.pixelRatio);
+
+        const nextRect = this.nextCanvas.parentElement.getBoundingClientRect();
+        this.nextLogicalWidth = nextRect.width || 70;
+        this.nextLogicalHeight = nextRect.height || 77;
+        this.resizeCanvas(
+            this.nextCanvas,
+            this.nextCtx,
+            this.nextLogicalWidth,
+            this.nextLogicalHeight,
+            this.pixelRatio
+        );
+
+        this.buildBoardTexture();
+        this.clear();
+    }
+
+    resizeCanvas(canvas, ctx, width, height, ratio) {
+        const pixelWidth = Math.max(1, Math.round(width * ratio));
+        const pixelHeight = Math.max(1, Math.round(height * ratio));
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+            canvas.width = pixelWidth;
+            canvas.height = pixelHeight;
         }
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.imageSmoothingEnabled = true;
     }
 
-    /**
-     * Clear the canvas
-     */
-    clear() {
-        this.ctx.fillStyle = this.colors.background;
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-        this.drawGrid();
-    }
+    buildBoardTexture() {
+        const texture = document.createElement('canvas');
+        texture.width = this.canvas.width;
+        texture.height = this.canvas.height;
+        const ctx = texture.getContext('2d', { alpha: false });
+        ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
+        ctx.fillStyle = '#151718';
+        ctx.fillRect(0, 0, this.logicalWidth, this.logicalHeight);
 
-    /**
-     * Draw the grid - textured dark tiles like original Tris
-     */
-    drawGrid() {
         const size = this.cellSize;
-
-        // Draw each cell as a subtle dark tile
         for (let y = 0; y < this.boardHeight; y++) {
             for (let x = 0; x < this.boardWidth; x++) {
                 const px = x * size;
                 const py = y * size;
+                const variance = ((x * 17 + y * 31) % 5) - 2;
+                const shade = 25 + variance;
+                const tileGradient = ctx.createLinearGradient(px, py, px + size, py + size);
+                tileGradient.addColorStop(0, `rgb(${shade + 5},${shade + 6},${shade + 7})`);
+                tileGradient.addColorStop(.52, `rgb(${shade + 1},${shade + 2},${shade + 3})`);
+                tileGradient.addColorStop(1, `rgb(${shade - 3},${shade - 2},${shade - 1})`);
+                ctx.fillStyle = tileGradient;
+                ctx.fillRect(px, py, size, size);
 
-                // Alternate subtle shade for texture
-                const isAlt = (x + y) % 2 === 0;
-                this.ctx.fillStyle = isAlt ? '#1c1c1c' : '#191919';
-                this.ctx.fillRect(px, py, size, size);
+                const edge = Math.max(.55, size * .025);
+                ctx.fillStyle = 'rgba(255,255,255,.035)';
+                ctx.fillRect(px, py, size, edge);
+                ctx.fillRect(px, py, edge, size);
+                ctx.fillStyle = 'rgba(0,0,0,.24)';
+                ctx.fillRect(px, py + size - edge, size, edge);
+                ctx.fillRect(px + size - edge, py, edge, size);
 
-                // Subtle top/left highlight per cell
-                this.ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
-                this.ctx.fillRect(px, py, size, 1);
-                this.ctx.fillRect(px, py, 1, size);
-
-                // Subtle bottom/right shadow per cell
-                this.ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
-                this.ctx.fillRect(px, py + size - 1, size, 1);
-                this.ctx.fillRect(px + size - 1, py, 1, size);
+                // Deterministic pinpricks keep the charcoal surface from
+                // looking like a modern flat checkerboard.
+                ctx.fillStyle = 'rgba(255,255,255,.018)';
+                const dotX = px + size * (.22 + ((x * 13 + y * 7) % 5) * .11);
+                const dotY = py + size * (.2 + ((x * 5 + y * 11) % 6) * .1);
+                ctx.fillRect(dotX, dotY, Math.max(.45, size * .018), Math.max(.45, size * .018));
             }
         }
+        this.boardTexture = texture;
     }
 
-    /**
-     * Draw a single block - beveled flat style matching original Tris
-     */
-    drawBlock(x, y, color, isGhost = false, ctx = this.ctx) {
-        const size = this.cellSize;
-        const px = x * size;
-        const py = y * size;
+    clearPhysical(canvas, ctx) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+    }
+
+    clear() {
+        if (!this.boardTexture) return;
+        this.ctx.drawImage(this.boardTexture, 0, 0, this.logicalWidth, this.logicalHeight);
+    }
+
+    roundedRect(ctx, x, y, width, height, radius) {
+        const r = Math.min(radius, width / 2, height / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + width, y, x + width, y + height, r);
+        ctx.arcTo(x + width, y + height, x, y + height, r);
+        ctx.arcTo(x, y + height, x, y, r);
+        ctx.arcTo(x, y, x + width, y, r);
+        ctx.closePath();
+    }
+
+    drawGlossyBlock(ctx, px, py, size, color, opacity = 1) {
+        const gap = Math.max(.8, size * .045);
+        const x = px + gap;
+        const y = py + gap;
+        const side = size - gap * 2;
+        const radius = Math.max(1.4, size * .13);
 
         ctx.save();
+        ctx.globalAlpha = opacity;
+        ctx.shadowColor = 'rgba(0,0,0,.62)';
+        ctx.shadowBlur = size * .11;
+        ctx.shadowOffsetY = size * .055;
 
-        if (isGhost) {
-            ctx.globalAlpha = 0.2;
-        }
+        const body = ctx.createLinearGradient(x, y, x, y + side);
+        body.addColorStop(0, this.lightenColor(color, 66));
+        body.addColorStop(.18, this.lightenColor(color, 25));
+        body.addColorStop(.58, color);
+        body.addColorStop(1, this.darkenColor(color, 38));
+        this.roundedRect(ctx, x, y, side, side, radius);
+        ctx.fillStyle = body;
+        ctx.fill();
 
-        // Main block fill - solid bright color
-        ctx.fillStyle = color;
-        ctx.fillRect(px + 1, py + 1, size - 2, size - 2);
+        ctx.shadowColor = 'transparent';
+        this.roundedRect(ctx, x + size * .035, y + size * .035, side - size * .07, side - size * .07, radius * .78);
+        ctx.strokeStyle = 'rgba(255,255,255,.34)';
+        ctx.lineWidth = Math.max(.6, size * .025);
+        ctx.stroke();
 
-        // Bevel: bright top edge
-        ctx.fillStyle = this.lightenColor(color, 80);
-        ctx.fillRect(px + 1, py + 1, size - 2, 2);
-
-        // Bevel: bright left edge
-        ctx.fillStyle = this.lightenColor(color, 60);
-        ctx.fillRect(px + 1, py + 1, 2, size - 2);
-
-        // Bevel: dark bottom edge
-        ctx.fillStyle = this.darkenColor(color, 60);
-        ctx.fillRect(px + 1, py + size - 3, size - 2, 2);
-
-        // Bevel: dark right edge
-        ctx.fillStyle = this.darkenColor(color, 50);
-        ctx.fillRect(px + size - 3, py + 1, 2, size - 2);
-
-        // Inner shine - subtle lighter center area
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.fillRect(px + 3, py + 3, size - 6, size - 6);
-
-        // Top-left corner extra bright pixel
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-        ctx.fillRect(px + 1, py + 1, 1, 1);
+        ctx.save();
+        this.roundedRect(ctx, x, y, side, side, radius);
+        ctx.clip();
+        const shine = ctx.createLinearGradient(0, y, 0, y + side * .56);
+        shine.addColorStop(0, 'rgba(255,255,255,.54)');
+        shine.addColorStop(.48, 'rgba(255,255,255,.13)');
+        shine.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = shine;
+        ctx.fillRect(x + side * .08, y + side * .05, side * .84, side * .52);
+        ctx.restore();
 
         ctx.restore();
     }
 
-    /**
-     * Lighten a hex color
-     */
     lightenColor(hex, amount) {
         const r = Math.min(255, parseInt(hex.slice(1, 3), 16) + amount);
         const g = Math.min(255, parseInt(hex.slice(3, 5), 16) + amount);
@@ -140,9 +179,6 @@ class Renderer {
         return `rgb(${r}, ${g}, ${b})`;
     }
 
-    /**
-     * Darken a hex color
-     */
     darkenColor(hex, amount) {
         const r = Math.max(0, parseInt(hex.slice(1, 3), 16) - amount);
         const g = Math.max(0, parseInt(hex.slice(3, 5), 16) - amount);
@@ -150,170 +186,97 @@ class Renderer {
         return `rgb(${r}, ${g}, ${b})`;
     }
 
-    /**
-     * Draw the board (placed blocks)
-     */
     drawBoard(board) {
         for (let y = 0; y < board.height; y++) {
             for (let x = 0; x < board.width; x++) {
                 const color = board.grid[y][x];
                 if (color) {
-                    this.drawBlock(x, y, color);
+                    this.drawGlossyBlock(this.ctx, x * this.cellSize, y * this.cellSize, this.cellSize, color);
                 }
             }
         }
     }
 
-    /**
-     * Draw a tetromino (current piece or ghost)
-     */
-    drawTetromino(tetromino, ghostY = null) {
+    drawTetromino(tetromino) {
         if (!tetromino) return;
-
-        // Draw ghost piece first (underneath)
-        if (ghostY !== null && ghostY !== tetromino.y) {
-            for (let row = 0; row < tetromino.shape.length; row++) {
-                for (let col = 0; col < tetromino.shape[row].length; col++) {
-                    if (tetromino.shape[row][col]) {
-                        const y = ghostY + row;
-                        if (y >= 0) {
-                            this.drawBlock(
-                                tetromino.x + col,
-                                y,
-                                tetromino.color,
-                                true
-                            );
-                        }
-                    }
-                }
-            }
-        }
-
-        // Draw actual piece
         for (let row = 0; row < tetromino.shape.length; row++) {
             for (let col = 0; col < tetromino.shape[row].length; col++) {
-                if (tetromino.shape[row][col]) {
-                    const y = tetromino.y + row;
-                    if (y >= 0) {
-                        this.drawBlock(
-                            tetromino.x + col,
-                            y,
-                            tetromino.color
-                        );
-                    }
-                }
+                if (!tetromino.shape[row][col]) continue;
+                const y = tetromino.y + row;
+                if (y < 0) continue;
+                this.drawGlossyBlock(
+                    this.ctx,
+                    (tetromino.x + col) * this.cellSize,
+                    y * this.cellSize,
+                    this.cellSize,
+                    tetromino.color
+                );
             }
         }
     }
 
-    /**
-     * Draw the next piece preview
-     */
     drawNextPiece(tetromino) {
         if (!tetromino) return;
-
-        // Draw on desktop canvas
-        this.drawNextPieceOnCanvas(tetromino, this.nextCanvas, this.nextCtx, 18);
-
-        // Draw on mobile canvas if available
-        if (this.nextCanvasMobile && this.nextCtxMobile) {
-            this.drawNextPieceOnCanvas(tetromino, this.nextCanvasMobile, this.nextCtxMobile, 7);
-        }
-    }
-
-    /**
-     * Draw next piece on a specific canvas - beveled style
-     */
-    drawNextPieceOnCanvas(tetromino, canvas, ctx, blockSize) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const ctx = this.nextCtx;
+        this.clearPhysical(this.nextCanvas, ctx);
 
         const shape = tetromino.shape;
-
-        // Calculate bounds to center the piece
-        let minX = Infinity, maxX = -Infinity;
-        let minY = Infinity, maxY = -Infinity;
-
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         for (let row = 0; row < shape.length; row++) {
             for (let col = 0; col < shape[row].length; col++) {
-                if (shape[row][col]) {
-                    minX = Math.min(minX, col);
-                    maxX = Math.max(maxX, col);
-                    minY = Math.min(minY, row);
-                    maxY = Math.max(maxY, row);
-                }
+                if (!shape[row][col]) continue;
+                minX = Math.min(minX, col);
+                maxX = Math.max(maxX, col);
+                minY = Math.min(minY, row);
+                maxY = Math.max(maxY, row);
             }
         }
 
+        const blockSize = Math.min(this.nextLogicalWidth / 5.2, this.nextLogicalHeight / 5.2);
         const pieceWidth = (maxX - minX + 1) * blockSize;
         const pieceHeight = (maxY - minY + 1) * blockSize;
-        const offsetX = (canvas.width - pieceWidth) / 2 - minX * blockSize;
-        const offsetY = (canvas.height - pieceHeight) / 2 - minY * blockSize;
-
-        const color = tetromino.color;
+        const offsetX = (this.nextLogicalWidth - pieceWidth) / 2 - minX * blockSize;
+        const offsetY = (this.nextLogicalHeight - pieceHeight) / 2 - minY * blockSize;
 
         for (let row = 0; row < shape.length; row++) {
             for (let col = 0; col < shape[row].length; col++) {
                 if (shape[row][col]) {
-                    const x = offsetX + col * blockSize;
-                    const y = offsetY + row * blockSize;
-
-                    // Main fill
-                    ctx.fillStyle = color;
-                    ctx.fillRect(x + 1, y + 1, blockSize - 2, blockSize - 2);
-
-                    // Bevel highlight
-                    ctx.fillStyle = this.lightenColor(color, 70);
-                    ctx.fillRect(x + 1, y + 1, blockSize - 2, 2);
-                    ctx.fillStyle = this.lightenColor(color, 50);
-                    ctx.fillRect(x + 1, y + 1, 2, blockSize - 2);
-
-                    // Bevel shadow
-                    ctx.fillStyle = this.darkenColor(color, 50);
-                    ctx.fillRect(x + 1, y + blockSize - 3, blockSize - 2, 2);
-                    ctx.fillRect(x + blockSize - 3, y + 1, 2, blockSize - 2);
+                    this.drawGlossyBlock(
+                        ctx,
+                        offsetX + col * blockSize,
+                        offsetY + row * blockSize,
+                        blockSize,
+                        '#c5c5c2',
+                        .88
+                    );
                 }
             }
         }
     }
 
-    /**
-     * Main render function
-     */
+    clearNextPiece() {
+        this.clearPhysical(this.nextCanvas, this.nextCtx);
+    }
+
     render(game) {
-        // Clear and draw grid
         this.clear();
-
-        // Draw placed blocks
         this.drawBoard(game.board);
-
-        // Draw current piece with ghost
-        if (game.currentPiece && game.state === 'playing') {
-            const ghostY = game.getGhostY();
-            this.drawTetromino(game.currentPiece, ghostY);
-        } else if (game.currentPiece && game.state === 'paused') {
+        if (game.currentPiece && (game.state === 'playing' || game.state === 'paused')) {
             this.drawTetromino(game.currentPiece);
         }
-
-        // Draw next piece preview
-        if (game.nextPiece) {
+        if (game.nextPiece && (game.state === 'playing' || game.state === 'paused')) {
             this.drawNextPiece(game.nextPiece);
+        } else {
+            this.clearNextPiece();
         }
     }
 
-    /**
-     * Draw line clear animation
-     */
     drawLineClearAnimation(rows, progress) {
         this.ctx.save();
-
         for (const row of rows) {
-            const y = row * this.cellSize;
-            const height = this.cellSize;
-
-            this.ctx.fillStyle = `rgba(255, 255, 255, ${0.5 * (1 - progress)})`;
-            this.ctx.fillRect(0, y, this.canvas.width, height);
+            this.ctx.fillStyle = `rgba(255,255,255,${.72 * (1 - progress)})`;
+            this.ctx.fillRect(0, row * this.cellSize, this.logicalWidth, this.cellSize);
         }
-
         this.ctx.restore();
     }
 }

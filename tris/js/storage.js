@@ -42,7 +42,9 @@ class Storage {
         const scores = this.getScores();
         const newScore = {
             id: generateId(),
-            name: sanitize(name.slice(0, 12)),
+            // Store plain text and escape only when rendering. Pre-escaping
+            // here would make names such as "A&B" display as "A&amp;B".
+            name: name.slice(0, 20),
             score,
             level,
             date: new Date().toISOString()
