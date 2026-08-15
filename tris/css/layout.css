@@ -162,16 +162,12 @@
         background: linear-gradient(180deg, rgba(255,255,255,.12), transparent 45%, rgba(0,0,0,.06));
     }
 
+    /* The wordmark is redundant on phones (the board is the identity, and the
+       name lives on the About screen, the PWA title and the home-screen icon).
+       Hiding it declutters the HUD and, crucially, removes the one fixed-width
+       element the growing LEVEL/SCORE readouts could collide with. */
     #app .sidebar-logo {
-        position: static;
-        flex: 0 0 auto;
-        text-align: left;
-    }
-
-    #app .logo {
-        font-size: 2.9rem;
-        letter-spacing: .26rem;
-        text-indent: .26rem;
+        display: none;
     }
 
     #app .sidebar-content {
@@ -182,7 +178,7 @@
         flex: 1 1 auto;
         flex-direction: row;
         align-items: center;
-        justify-content: flex-end;
+        justify-content: flex-start;
         gap: 1.5rem;
         min-width: 0;
     }
@@ -247,6 +243,8 @@
         height: 4rem;
         padding: 0 1.7rem;
         font-size: 1.6rem;
+        letter-spacing: 0;
+        text-indent: 0;
     }
 }
 }
