@@ -9,14 +9,14 @@ class Storage {
     }
 
     /**
-     * Read the saved layout preference: 'fill' (full-screen reflow, the default)
-     * or 'classic' (the original iPhone-OS-2 side-rail everywhere).
+     * Read the saved layout preference: 'classic' (the original iPhone-OS-2
+     * side-rail everywhere, the default) or 'fill' (the full-screen reflow).
      */
     getLayout() {
         try {
-            return localStorage.getItem(this.LAYOUT_KEY) === 'classic' ? 'classic' : 'fill';
+            return localStorage.getItem(this.LAYOUT_KEY) === 'fill' ? 'fill' : 'classic';
         } catch (e) {
-            return 'fill';
+            return 'classic';
         }
     }
 

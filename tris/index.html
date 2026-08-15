@@ -15,9 +15,9 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <script>
-        // Apply the saved layout before first paint so "classic" users never
-        // flash the full-screen layout. Default (unset) = full screen.
-        try { if (localStorage.getItem('tris_layout') === 'classic') document.documentElement.setAttribute('data-layout', 'classic'); } catch (e) {}
+        // Apply the saved layout before first paint so "full screen" users never
+        // flash the classic layout. Default (unset) = classic side-rail.
+        try { if (localStorage.getItem('tris_layout') === 'fill') document.documentElement.setAttribute('data-layout', 'fill'); } catch (e) {}
     </script>
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/layout.css">
