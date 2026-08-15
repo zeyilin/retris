@@ -26,6 +26,7 @@ class App {
         this.setupControls();
         this.setupGameCallbacks();
         this.setupMenuListeners();
+        this.setupLayoutToggle();
         this.setupResponsive();
 
         // Show menu
@@ -68,7 +69,8 @@ class App {
 
             // Buttons
             menuBtn: document.getElementById('menu-btn'),
-            resumeButton: document.querySelector('[data-action="resume"]')
+            resumeButton: document.querySelector('[data-action="resume"]'),
+            layoutButtons: Array.from(document.querySelectorAll('.seg-btn[data-layout]'))
         };
     }
 
@@ -390,23 +392,62 @@ class App {
     }
 
     /**
+     * Recompute the interface scale and canvas geometry, then repaint. Used on
+     * viewport resize and whenever the layout preference changes (both alter the
+     * game-container size the renderer measures from).
+     */
+    refreshViewport() {
+        this.syncInterfaceScale();
+        this.renderer.updateCanvasSize();
+        this.controls.updateCellSize();
+        this.lastRenderedRevision = -1;
+        if (this.game.state === 'playing' || this.game.state === 'paused') {
+            this.renderer.render(this.game);
+        } else if (this.game.state === 'gameover') {
+            this.renderer.clearNextPiece();
+        }
+    }
+
+    /**
+     * Wire the classic ⇆ full-screen layout toggle on the About screen and
+     * apply the stored preference.
+     */
+    setupLayoutToggle() {
+        this.elements.layoutButtons.forEach(btn => {
+            btn.addEventListener('click', () => this.applyLayout(btn.dataset.layout));
+        });
+        // A tiny pre-paint script in <head> already sets data-layout="classic"
+        // when needed; this syncs the button state and the canvas geometry.
+        this.applyLayout(this.storage.getLayout(), { persist: false });
+    }
+
+    /**
+     * Switch the layout ('classic' or 'fill'), reflect it on the toggle,
+     * persist it, and re-fit the board.
+     */
+    applyLayout(mode, { persist = true } = {}) {
+        const value = mode === 'classic' ? 'classic' : 'fill';
+        document.documentElement.setAttribute('data-layout', value);
+        if (persist) this.storage.setLayout(value);
+
+        this.elements.layoutButtons.forEach(btn => {
+            const active = btn.dataset.layout === value;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
+
+        // The container size changes with the layout — re-fit on the next frame.
+        requestAnimationFrame(() => this.refreshViewport());
+    }
+
+    /**
      * Setup responsive behavior
      */
     setupResponsive() {
         let resizeFrame = null;
         const resize = () => {
             cancelAnimationFrame(resizeFrame);
-            resizeFrame = requestAnimationFrame(() => {
-                this.syncInterfaceScale();
-                this.renderer.updateCanvasSize();
-                this.controls.updateCellSize();
-                this.lastRenderedRevision = -1;
-                if (this.game.state === 'playing' || this.game.state === 'paused') {
-                    this.renderer.render(this.game);
-                } else if (this.game.state === 'gameover') {
-                    this.renderer.clearNextPiece();
-                }
-            });
+            resizeFrame = requestAnimationFrame(() => this.refreshViewport());
         };
 
         if ('ResizeObserver' in window) {

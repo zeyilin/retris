@@ -4,10 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TRIS">
     <meta name="description" content="TRIS — a faithful touch-first tribute to the iPhone classic">
     <title>TRIS</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <script>
+        // Apply the saved layout before first paint so "full screen" users never
+        // flash the classic layout. Default (unset) = classic side-rail.
+        try { if (localStorage.getItem('tris_layout') === 'fill') document.documentElement.setAttribute('data-layout', 'fill'); } catch (e) {}
+    </script>
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
@@ -59,7 +70,7 @@
                             <p class="modal-score">Score: <span id="final-score">0</span></p>
                             <form id="score-form" class="score-form">
                                 <label for="player-name">Enter your name:</label>
-                                <input type="text" id="player-name" name="name" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="your name" required>
+                                <input type="text" id="player-name" name="name" maxlength="20" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="your name" required data-1p-ignore data-lpignore="true" data-form-type="other">
                                 <button type="submit" class="gameover-submit">done</button>
                             </form>
                         </div>
@@ -102,6 +113,13 @@
                         <p class="about-description">Original game by<br><strong>Noah Witherspoon</strong></p>
                         <p class="about-description about-thanks">A lovingly rebuilt tribute to an early iPhone classic, made for everyone who remembers how natural it felt.</p>
                         <p class="about-gesture">drag to move · tap to rotate<br>flick down to drop</p>
+                        <div class="display-setting">
+                            <span class="display-setting-label">DISPLAY</span>
+                            <div class="segmented" role="group" aria-label="Display layout">
+                                <button type="button" class="seg-btn" data-layout="fill">full screen</button>
+                                <button type="button" class="seg-btn" data-layout="classic">classic</button>
+                            </div>
+                        </div>
                     </div>
                 </section>
             </main>
@@ -136,6 +154,7 @@
         </div>
     </div>
 
+    <script src="js/pwa.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/tetromino.js"></script>

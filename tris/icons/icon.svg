@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1b1e1f"/>
+      <stop offset="0.55" stop-color="#0e1011"/>
+      <stop offset="1" stop-color="#141617"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112.64" ry="112.64" fill="url(#bg)"/>
+  <rect x="6.144" y="6.144" width="499.712" height="499.712" rx="107.008" ry="107.008" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4.096"/>
+  
+    <defs>
+      <linearGradient id="g_00" x1="0" y1="80.38399999999999" x2="0" y2="187.904" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgb(109,255,255)"/>
+        <stop offset="0.18" stop-color="rgb(65,227,255)"/>
+        <stop offset="0.58" stop-color="#27c9ed"/>
+        <stop offset="1" stop-color="rgb(0,159,195)"/>
+      </linearGradient>
+      <linearGradient id="s_00" x1="0" y1="80.38399999999999" x2="0" y2="139.51999999999998" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgba(255,255,255,0.55)"/>
+        <stop offset="0.5" stop-color="rgba(255,255,255,0.12)"/>
+        <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+      </linearGradient>
+    </defs>
+    <rect x="141.312" y="80.38399999999999" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="url(#g_00)"/>
+    <rect x="147.7632" y="86.83519999999999" width="94.6176" height="53.76" rx="13.76256" ry="13.76256" fill="url(#s_00)"/>
+    <rect x="141.312" y="80.38399999999999" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2.1504"/>
+    <defs>
+      <linearGradient id="g_01" x1="0" y1="80.38399999999999" x2="0" y2="187.904" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgb(255,255,84)"/>
+        <stop offset="0.18" stop-color="rgb(255,236,40)"/>
+        <stop offset="0.58" stop-color="#ffd20e"/>
+        <stop offset="1" stop-color="rgb(213,168,0)"/>
+      </linearGradient>
+      <linearGradient id="s_01" x1="0" y1="80.38399999999999" x2="0" y2="139.51999999999998" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgba(255,255,255,0.55)"/>
+        <stop offset="0.5" stop-color="rgba(255,255,255,0.12)"/>
+        <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+      </linearGradient>
+    </defs>
+    <rect x="263.168" y="80.38399999999999" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="url(#g_01)"/>
+    <rect x="269.6192" y="86.83519999999999" width="94.6176" height="53.76" rx="13.76256" ry="13.76256" fill="url(#s_01)"/>
+    <rect x="263.168" y="80.38399999999999" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2.1504"/>
+    <defs>
+      <linearGradient id="g_10" x1="0" y1="202.23999999999998" x2="0" y2="309.76" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgb(208,153,255)"/>
+        <stop offset="0.18" stop-color="rgb(164,109,246)"/>
+        <stop offset="0.58" stop-color="#8a53dc"/>
+        <stop offset="1" stop-color="rgb(96,41,178)"/>
+      </linearGradient>
+      <linearGradient id="s_10" x1="0" y1="202.23999999999998" x2="0" y2="261.376" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgba(255,255,255,0.55)"/>
+        <stop offset="0.5" stop-color="rgba(255,255,255,0.12)"/>
+        <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+      </linearGradient>
+    </defs>
+    <rect x="141.312" y="202.23999999999998" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="url(#g_10)"/>
+    <rect x="147.7632" y="208.69119999999998" width="94.6176" height="53.76" rx="13.76256" ry="13.76256" fill="url(#s_10)"/>
+    <rect x="141.312" y="202.23999999999998" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2.1504"/>
+    <defs>
+      <linearGradient id="g_11" x1="0" y1="202.23999999999998" x2="0" y2="309.76" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgb(155,255,115)"/>
+        <stop offset="0.18" stop-color="rgb(111,246,71)"/>
+        <stop offset="0.58" stop-color="#55dc2d"/>
+        <stop offset="1" stop-color="rgb(43,178,3)"/>
+      </linearGradient>
+      <linearGradient id="s_11" x1="0" y1="202.23999999999998" x2="0" y2="261.376" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgba(255,255,255,0.55)"/>
+        <stop offset="0.5" stop-color="rgba(255,255,255,0.12)"/>
+        <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+      </linearGradient>
+    </defs>
+    <rect x="263.168" y="202.23999999999998" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="url(#g_11)"/>
+    <rect x="269.6192" y="208.69119999999998" width="94.6176" height="53.76" rx="13.76256" ry="13.76256" fill="url(#s_11)"/>
+    <rect x="263.168" y="202.23999999999998" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2.1504"/>
+    <defs>
+      <linearGradient id="g_20" x1="0" y1="324.096" x2="0" y2="431.616" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgb(255,131,158)"/>
+        <stop offset="0.18" stop-color="rgb(255,87,114)"/>
+        <stop offset="0.58" stop-color="#ed3d58"/>
+        <stop offset="1" stop-color="rgb(195,19,46)"/>
+      </linearGradient>
+      <linearGradient id="s_20" x1="0" y1="324.096" x2="0" y2="383.232" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgba(255,255,255,0.55)"/>
+        <stop offset="0.5" stop-color="rgba(255,255,255,0.12)"/>
+        <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+      </linearGradient>
+    </defs>
+    <rect x="141.312" y="324.096" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="url(#g_20)"/>
+    <rect x="147.7632" y="330.5472" width="94.6176" height="53.76" rx="13.76256" ry="13.76256" fill="url(#s_20)"/>
+    <rect x="141.312" y="324.096" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2.1504"/>
+    <defs>
+      <linearGradient id="g_21" x1="0" y1="324.096" x2="0" y2="431.616" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgb(110,170,255)"/>
+        <stop offset="0.18" stop-color="rgb(66,126,243)"/>
+        <stop offset="0.58" stop-color="#2864d9"/>
+        <stop offset="1" stop-color="rgb(0,58,175)"/>
+      </linearGradient>
+      <linearGradient id="s_21" x1="0" y1="324.096" x2="0" y2="383.232" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="rgba(255,255,255,0.55)"/>
+        <stop offset="0.5" stop-color="rgba(255,255,255,0.12)"/>
+        <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+      </linearGradient>
+    </defs>
+    <rect x="263.168" y="324.096" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="url(#g_21)"/>
+    <rect x="269.6192" y="330.5472" width="94.6176" height="53.76" rx="13.76256" ry="13.76256" fill="url(#s_21)"/>
+    <rect x="263.168" y="324.096" width="107.52" height="107.52" rx="17.2032" ry="17.2032" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2.1504"/>
+</svg>
