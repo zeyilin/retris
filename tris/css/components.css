@@ -285,6 +285,47 @@
 .about-description strong { font-size: 3.1rem; }
 .about-thanks { max-width: 88%; }
 .about-gesture { color: #a8a8a5; font-size: 2.3rem; line-height: 1.55; }
+
+/* Display-layout preference (classic rail vs full-screen reflow) */
+.display-setting {
+    margin: 3.4rem auto .5rem;
+    text-align: center;
+}
+
+.display-setting-label {
+    display: block;
+    margin-bottom: 1.2rem;
+    color: #8a8a87;
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: .22rem;
+    text-indent: .22rem;
+}
+
+.segmented {
+    display: inline-flex;
+    padding: .28rem;
+    background: #090a0a;
+    border: .2rem solid #aaa;
+    border-radius: 2.2rem;
+}
+
+.seg-btn {
+    min-width: 10.5rem;
+    padding: .95rem 1.5rem;
+    color: #bdbdb9;
+    font-size: 2.05rem;
+    font-weight: 500;
+    line-height: 1;
+    border-radius: 1.7rem;
+    transition: color 90ms linear, background 90ms linear;
+}
+
+.seg-btn.active {
+    color: #252525;
+    background: linear-gradient(#eee, #aaa);
+    box-shadow: 0 .2rem .35rem rgba(0, 0, 0, .5);
+}
 .controls-info { margin: 0 auto 2rem; text-align: left; }
 .controls-info h3 { margin-bottom: .8rem; font-size: 2.6rem; font-weight: 500; letter-spacing: 0; }
 .controls-info ul { display: grid; gap: .55rem; }

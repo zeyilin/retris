@@ -4,7 +4,33 @@ class Storage {
     constructor() {
         this.STORAGE_KEY = 'tris_highscores';
         this.OLD_STORAGE_KEY = 'retris_highscores';
+        this.LAYOUT_KEY = 'tris_layout';
         this.migrateFromOldKey();
+    }
+
+    /**
+     * Read the saved layout preference: 'fill' (full-screen reflow, the default)
+     * or 'classic' (the original iPhone-OS-2 side-rail everywhere).
+     */
+    getLayout() {
+        try {
+            return localStorage.getItem(this.LAYOUT_KEY) === 'classic' ? 'classic' : 'fill';
+        } catch (e) {
+            return 'fill';
+        }
+    }
+
+    /**
+     * Persist the layout preference.
+     */
+    setLayout(mode) {
+        const value = mode === 'classic' ? 'classic' : 'fill';
+        try {
+            localStorage.setItem(this.LAYOUT_KEY, value);
+        } catch (e) {
+            console.warn('Could not save layout preference:', e);
+        }
+        return value;
     }
 
     /**

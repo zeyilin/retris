@@ -108,15 +108,20 @@
  * Guarded on container-unit support: the whole sizing model relies on cqw/cqh,
  * so browsers old enough to lack it stay on the (letterboxed but coherent)
  * classic layout rather than a half-applied reflow.
+ *
+ * Also gated on <html data-layout>: the reflow only applies when the layout
+ * preference is anything other than "classic". Choosing "classic" (About →
+ * DISPLAY) keeps the original iPhone-OS-2 side-rail everywhere, letterbox and
+ * all. Default (no attribute) = full screen.
  */
 @supports (width: 1cqw) {
 @media (max-aspect-ratio: 5 / 8) {
-    #app {
+    html:not([data-layout="classic"]) #app {
         --frame-padding: 0px;
         place-items: stretch;
     }
 
-    #app .game-container {
+    html:not([data-layout="classic"]) #app .game-container {
         width: 100cqw;
         height: 100cqh;
         aspect-ratio: auto;
@@ -125,7 +130,7 @@
         box-shadow: none;
     }
 
-    #app .game-area {
+    html:not([data-layout="classic"]) #app .game-area {
         grid-row: 2;
         grid-column: 1;
         width: auto;
@@ -137,7 +142,7 @@
     /* Rail → horizontal brushed-aluminum HUD bar.
        Selectors are #app-scoped so these win over the base component rules,
        which load after layout.css. */
-    #app .sidebar {
+    html:not([data-layout="classic"]) #app .sidebar {
         grid-row: 1;
         grid-column: 1;
         display: flex;
@@ -158,7 +163,7 @@
             0 .55rem 1.5rem rgba(0,0,0,.4);
     }
 
-    #app .sidebar::after {
+    html:not([data-layout="classic"]) #app .sidebar::after {
         background: linear-gradient(180deg, rgba(255,255,255,.12), transparent 45%, rgba(0,0,0,.06));
     }
 
@@ -166,11 +171,11 @@
        name lives on the About screen, the PWA title and the home-screen icon).
        Hiding it declutters the HUD and, crucially, removes the one fixed-width
        element the growing LEVEL/SCORE readouts could collide with. */
-    #app .sidebar-logo {
+    html:not([data-layout="classic"]) #app .sidebar-logo {
         display: none;
     }
 
-    #app .sidebar-content {
+    html:not([data-layout="classic"]) #app .sidebar-content {
         position: static;
         top: auto;
         left: auto;
@@ -183,7 +188,7 @@
         min-width: 0;
     }
 
-    #app .info-display {
+    html:not([data-layout="classic"]) #app .info-display {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -191,14 +196,14 @@
         width: auto;
     }
 
-    #app .info-label {
+    html:not([data-layout="classic"]) #app .info-label {
         margin-bottom: 0;
         font-size: 1.4rem;
         letter-spacing: .06rem;
         white-space: nowrap;
     }
 
-    #app .info-value {
+    html:not([data-layout="classic"]) #app .info-value {
         width: auto;
         min-width: 5rem;
         height: 4rem;
@@ -208,32 +213,32 @@
         border-radius: .75rem;
     }
 
-    #app .info-display--large {
+    html:not([data-layout="classic"]) #app .info-display--large {
         margin-top: 0;
     }
 
     /* Collapse the two-word "NEXT PIECE" label to a single "NEXT" line so the
        column stays as short as the LEVEL/SCORE readouts. */
-    #app .info-display--large .info-label {
+    html:not([data-layout="classic"]) #app .info-display--large .info-label {
         font-size: 0;
         letter-spacing: 0;
     }
 
-    #app .info-display--large .info-label::before {
+    html:not([data-layout="classic"]) #app .info-display--large .info-label::before {
         content: "NEXT";
         font-size: 1.4rem;
         letter-spacing: .06rem;
     }
 
-    #app .info-display--large .info-value,
-    #app .next-piece-value {
+    html:not([data-layout="classic"]) #app .info-display--large .info-value,
+    html:not([data-layout="classic"]) #app .next-piece-value {
         width: 4rem;
         min-width: 0;
         height: 4rem;
         padding: .18rem;
     }
 
-    #app .btn-menu {
+    html:not([data-layout="classic"]) #app .btn-menu {
         position: static;
         right: auto;
         bottom: auto;

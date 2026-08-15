@@ -24,12 +24,15 @@
         document.addEventListener(type, function (e) { e.preventDefault(); }, { passive: false });
     });
 
-    // Any multi-touch move is a pinch attempt — cancel it. (Double-tap zoom is
-    // already handled by `touch-action: none` on <body>, so tap-to-rotate stays
-    // untouched.)
-    document.addEventListener('touchmove', function (e) {
+    // Any multi-touch is a pinch attempt — cancel it at the start and through
+    // the move so the page can never scale. Single-finger gameplay touches
+    // (one touch point) pass through untouched, and double-tap zoom is already
+    // handled by `touch-action: none`, so drag/tap-to-rotate keep working.
+    function blockMultiTouch(e) {
         if (e.touches && e.touches.length > 1) e.preventDefault();
-    }, { passive: false });
+    }
+    document.addEventListener('touchstart', blockMultiTouch, { passive: false });
+    document.addEventListener('touchmove', blockMultiTouch, { passive: false });
 
     // Desktop: block ctrl/cmd + wheel and keyboard zoom so the fitted layout
     // is never scaled out of its frame.

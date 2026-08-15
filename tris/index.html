@@ -14,6 +14,11 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <script>
+        // Apply the saved layout before first paint so "classic" users never
+        // flash the full-screen layout. Default (unset) = full screen.
+        try { if (localStorage.getItem('tris_layout') === 'classic') document.documentElement.setAttribute('data-layout', 'classic'); } catch (e) {}
+    </script>
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
@@ -108,6 +113,13 @@
                         <p class="about-description">Original game by<br><strong>Noah Witherspoon</strong></p>
                         <p class="about-description about-thanks">A lovingly rebuilt tribute to an early iPhone classic, made for everyone who remembers how natural it felt.</p>
                         <p class="about-gesture">drag to move · tap to rotate<br>flick down to drop</p>
+                        <div class="display-setting">
+                            <span class="display-setting-label">DISPLAY</span>
+                            <div class="segmented" role="group" aria-label="Display layout">
+                                <button type="button" class="seg-btn" data-layout="fill">full screen</button>
+                                <button type="button" class="seg-btn" data-layout="classic">classic</button>
+                            </div>
+                        </div>
                     </div>
                 </section>
             </main>

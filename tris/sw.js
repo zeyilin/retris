@@ -3,7 +3,7 @@
  * Bump CACHE_VERSION whenever any shell asset changes so clients pick up the
  * new files (old caches are removed on activate).
  */
-const CACHE_VERSION = 'tris-v1';
+const CACHE_VERSION = 'tris-v2';
 
 // Resolve everything relative to the SW scope so this works at a domain root
 // (zeyilin.com/) or under a sub-path alike.
