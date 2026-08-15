@@ -27,12 +27,20 @@ class Renderer {
     updateCanvasSize() {
         const gameArea = this.canvas.closest('.game-area');
         const areaRect = gameArea ? gameArea.getBoundingClientRect() : null;
-        const width = areaRect && areaRect.width ? areaRect.width : 230;
-        const height = areaRect && areaRect.height ? areaRect.height : width * 2;
+        const areaWidth = areaRect && areaRect.width ? areaRect.width : 230;
+        const areaHeight = areaRect && areaRect.height ? areaRect.height : areaWidth * 2;
+
+        // Contain the 10×20 board inside the available area with square cells,
+        // so the whole playfield always fits whatever the area's aspect ratio
+        // (full-width on phones, the 1:2 rail slot on desktop) and centers via
+        // the flex .game-board-container.
+        const cell = Math.max(1, Math.min(areaWidth / this.boardWidth, areaHeight / this.boardHeight));
+        const width = cell * this.boardWidth;
+        const height = cell * this.boardHeight;
 
         this.logicalWidth = width;
         this.logicalHeight = height;
-        this.cellSize = width / this.boardWidth;
+        this.cellSize = cell;
         this.pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
 
         this.resizeCanvas(this.canvas, this.ctx, width, height, this.pixelRatio);

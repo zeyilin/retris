@@ -96,3 +96,157 @@
         height: min(calc(143.75vw - 86.25px), calc(100vh - 60px));
     }
 }
+
+/*
+ * Phone reflow. On tall portrait screens the classic side-by-side rail can only
+ * fit by leaving huge top/bottom letterbox bars (a 10×20 board beside a
+ * full-height rail is far wider, proportionally, than a modern phone). Below a
+ * 5:8 aspect ratio we stack instead: the metal rail becomes a compact top bar
+ * and the playfield fills the rest of the screen edge to edge. Tablets, desktop
+ * and any landscape orientation keep the original rail.
+ *
+ * Guarded on container-unit support: the whole sizing model relies on cqw/cqh,
+ * so browsers old enough to lack it stay on the (letterboxed but coherent)
+ * classic layout rather than a half-applied reflow.
+ */
+@supports (width: 1cqw) {
+@media (max-aspect-ratio: 5 / 8) {
+    #app {
+        --frame-padding: 0px;
+        place-items: stretch;
+    }
+
+    #app .game-container {
+        width: 100cqw;
+        height: 100cqh;
+        aspect-ratio: auto;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        box-shadow: none;
+    }
+
+    #app .game-area {
+        grid-row: 2;
+        grid-column: 1;
+        width: auto;
+        height: auto;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    /* Rail → horizontal brushed-aluminum HUD bar.
+       Selectors are #app-scoped so these win over the base component rules,
+       which load after layout.css. */
+    #app .sidebar {
+        grid-row: 1;
+        grid-column: 1;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 1.3rem;
+        width: 100%;
+        height: auto;
+        padding: .8rem 1.6rem;
+        border-left: 0;
+        border-bottom: .22rem solid rgba(25, 25, 25, .55);
+        background:
+            repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, rgba(0,0,0,.02) 1px 2px),
+            linear-gradient(180deg, #bcbdba 0%, #a9aaa7 55%, #949592 100%);
+        box-shadow:
+            inset 0 .3rem .55rem rgba(255,255,255,.28),
+            inset 0 -.4rem .9rem rgba(0,0,0,.18),
+            0 .55rem 1.5rem rgba(0,0,0,.4);
+    }
+
+    #app .sidebar::after {
+        background: linear-gradient(180deg, rgba(255,255,255,.12), transparent 45%, rgba(0,0,0,.06));
+    }
+
+    #app .sidebar-logo {
+        position: static;
+        flex: 0 0 auto;
+        text-align: left;
+    }
+
+    #app .logo {
+        font-size: 2.9rem;
+        letter-spacing: .26rem;
+        text-indent: .26rem;
+    }
+
+    #app .sidebar-content {
+        position: static;
+        top: auto;
+        left: auto;
+        right: auto;
+        flex: 1 1 auto;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1.5rem;
+        min-width: 0;
+    }
+
+    #app .info-display {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .3rem;
+        width: auto;
+    }
+
+    #app .info-label {
+        margin-bottom: 0;
+        font-size: 1.4rem;
+        letter-spacing: .06rem;
+        white-space: nowrap;
+    }
+
+    #app .info-value {
+        width: auto;
+        min-width: 5rem;
+        height: 4rem;
+        padding: 0 1rem;
+        font-size: 2.55rem;
+        border-width: .18rem;
+        border-radius: .75rem;
+    }
+
+    #app .info-display--large {
+        margin-top: 0;
+    }
+
+    /* Collapse the two-word "NEXT PIECE" label to a single "NEXT" line so the
+       column stays as short as the LEVEL/SCORE readouts. */
+    #app .info-display--large .info-label {
+        font-size: 0;
+        letter-spacing: 0;
+    }
+
+    #app .info-display--large .info-label::before {
+        content: "NEXT";
+        font-size: 1.4rem;
+        letter-spacing: .06rem;
+    }
+
+    #app .info-display--large .info-value,
+    #app .next-piece-value {
+        width: 4rem;
+        min-width: 0;
+        height: 4rem;
+        padding: .18rem;
+    }
+
+    #app .btn-menu {
+        position: static;
+        right: auto;
+        bottom: auto;
+        left: auto;
+        flex: 0 0 auto;
+        width: auto;
+        height: 4rem;
+        padding: 0 1.7rem;
+        font-size: 1.6rem;
+    }
+}
+}
