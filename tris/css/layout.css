@@ -1,18 +1,51 @@
 /*
- * Tris is always one composition: a 230-unit playfield and a 90-unit rail.
- * The complete 320 × 460 surface scales as one object inside #app's safe-area
- * letterbox on phones and desktops.
+ * Classic (default): the original iPhone's 320 × 480 screen — a 20-unit status
+ * bar over a 230-unit playfield and a 90-unit rail — scaled as one object and
+ * letterboxed inside #app.
  */
 .game-container {
-    container-type: size;
     display: grid;
-    grid-template-columns: 71.875% 28.125%;
-    width: min(100cqw, 69.565217cqh);
-    height: min(143.75cqw, 100cqh);
-    aspect-ratio: 320 / 460;
+    grid-template-columns: 50rem 19.5652rem;
+    grid-template-rows: 4.3478rem 100rem;
     overflow: hidden;
     background: var(--playfield);
     box-shadow: 0 0 0 1px rgba(255,255,255,.04), 0 1.8rem 5rem rgba(0,0,0,.75);
+}
+
+.status-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.3rem;
+    color: #1c1c1c;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(#f4f5f6, #cfd2d5 50%, #b4b8bc);
+    border-bottom: .2rem solid #7d8083;
+}
+
+.status-signal {
+    display: flex;
+    align-items: flex-end;
+    gap: .35rem;
+    width: 5.5rem;
+    height: 2.4rem;
+}
+
+.status-signal i { flex: 1; height: 100%; background: currentColor; }
+.status-signal i:nth-child(1) { height: 30%; }
+.status-signal i:nth-child(2) { height: 45%; }
+.status-signal i:nth-child(3) { height: 62%; }
+.status-signal i:nth-child(4) { height: 80%; }
+
+.status-battery {
+    width: 5.5rem;
+    height: 2.4rem;
+    background: linear-gradient(#8fdc63, #3f9f1f);
+    border: .3rem solid #3a3a3a;
+    border-radius: .5rem;
 }
 
 .game-area {
@@ -84,59 +117,32 @@
     gap: 4.7rem;
 }
 
-.mobile-header,
-.screen-too-small,
-.touch-hint {
-    display: none !important;
-}
-
-@supports not (width: 1cqw) {
-    .game-container {
-        width: min(calc(100vw - 60px), calc(69.565217vh - 41.73913px));
-        height: min(calc(143.75vw - 86.25px), calc(100vh - 60px));
-    }
-}
-
 /*
- * Phone reflow. On tall portrait screens the classic side-by-side rail can only
- * fit by leaving huge top/bottom letterbox bars (a 10×20 board beside a
- * full-height rail is far wider, proportionally, than a modern phone). Below a
- * 5:8 aspect ratio we stack instead: the metal rail becomes a compact top bar
- * and the playfield fills the rest of the screen edge to edge. Tablets, desktop
- * and any landscape orientation keep the original rail.
- *
- * Guarded on container-unit support: the whole sizing model relies on cqw/cqh,
- * so browsers old enough to lack it stay on the (letterboxed but coherent)
- * classic layout rather than a half-applied reflow.
- *
- * Also gated on <html data-layout>: the reflow applies only when the layout
- * preference is explicitly "full screen" (data-layout="fill"). The default
- * (no attribute) and "classic" both keep the original iPhone-OS-2 side-rail
- * everywhere, letterbox and all. The preference is chosen in About → DISPLAY.
+ * Full screen: no letterbox. The playfield and rail take every pixel inside
+ * the safe area. Wide windows keep the rail on the right; anything narrower
+ * than 5:8 (phones) stacks it as a compact bar above the board, because a
+ * 10 × 20 board beside a full-height rail cannot fill a tall screen.
  */
-@supports (width: 1cqw) {
-@media (max-aspect-ratio: 5 / 8) {
-    html[data-layout="fill"] #app {
-        --frame-padding: 0px;
-        place-items: stretch;
-    }
+html[data-layout="fill"] .status-bar { display: none; }
 
+html[data-layout="fill"] .game-container {
+    grid-template-columns: minmax(0, 1fr) 19.5652rem;
+    grid-template-rows: 100%;
+    box-shadow: none;
+}
+
+html[data-layout="fill"] #game-canvas {
+    box-shadow: 0 0 0 1px rgba(255,255,255,.09);
+}
+
+@media (max-aspect-ratio: 5 / 8) {
     html[data-layout="fill"] #app .game-container {
-        width: 100cqw;
-        height: 100cqh;
-        aspect-ratio: auto;
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
-        box-shadow: none;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
     }
 
     html[data-layout="fill"] #app .game-area {
         grid-row: 2;
-        grid-column: 1;
-        width: auto;
-        height: auto;
-        min-width: 0;
-        min-height: 0;
     }
 
     /* Rail → horizontal brushed-aluminum HUD bar.
@@ -200,7 +206,6 @@
         margin-bottom: 0;
         font-size: 1.4rem;
         letter-spacing: .06rem;
-        white-space: nowrap;
     }
 
     html[data-layout="fill"] #app .info-value {
@@ -211,6 +216,11 @@
         font-size: 2.55rem;
         border-width: .18rem;
         border-radius: .75rem;
+    }
+
+    html[data-layout="fill"] #app .info-value.is-long {
+        padding: 0 .6rem;
+        font-size: 2rem;
     }
 
     html[data-layout="fill"] #app .info-display--large {
@@ -239,17 +249,16 @@
     }
 
     html[data-layout="fill"] #app .btn-menu {
-        position: static;
+        position: relative;
         right: auto;
         bottom: auto;
         left: auto;
         flex: 0 0 auto;
         width: auto;
-        height: 4rem;
-        padding: 0 1.7rem;
-        font-size: 1.6rem;
+        height: 5rem;
+        padding: 0 2rem;
+        font-size: 1.9rem;
         letter-spacing: 0;
         text-indent: 0;
     }
-}
 }

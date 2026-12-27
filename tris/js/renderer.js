@@ -15,15 +15,12 @@ class Renderer {
         this.cellSize = 23;
         this.pixelRatio = 1;
         this.boardTexture = null;
+        this.sprites = new Map();
+        this.geometry = '';
         this.updateCanvasSize();
     }
 
-    setCellSize() {
-        // Kept for compatibility. The board now derives its size from the
-        // shared 230:90 layout rather than using breakpoint-specific pixels.
-        this.updateCanvasSize();
-    }
-
+    /** Fit both canvases to the layout. Returns false if nothing changed. */
     updateCanvasSize() {
         const gameArea = this.canvas.closest('.game-area');
         const areaRect = gameArea ? gameArea.getBoundingClientRect() : null;
@@ -38,14 +35,20 @@ class Renderer {
         const width = cell * this.boardWidth;
         const height = cell * this.boardHeight;
 
+        const nextRect = this.nextCanvas.parentElement.getBoundingClientRect();
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
+
+        const geometry = [cell, pixelRatio, nextRect.width, nextRect.height].join();
+        if (geometry === this.geometry) return false;
+        this.geometry = geometry;
+
         this.logicalWidth = width;
         this.logicalHeight = height;
         this.cellSize = cell;
-        this.pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
+        this.pixelRatio = pixelRatio;
 
         this.resizeCanvas(this.canvas, this.ctx, width, height, this.pixelRatio);
 
-        const nextRect = this.nextCanvas.parentElement.getBoundingClientRect();
         this.nextLogicalWidth = nextRect.width || 70;
         this.nextLogicalHeight = nextRect.height || 77;
         this.resizeCanvas(
@@ -56,8 +59,10 @@ class Renderer {
             this.pixelRatio
         );
 
-        this.buildBoardTexture();
-        this.clear();
+        // Rebuilt on the next render, so sitting on the menu costs nothing.
+        this.boardTexture = null;
+        this.sprites.clear();
+        return true;
     }
 
     resizeCanvas(canvas, ctx, width, height, ratio) {
@@ -123,7 +128,7 @@ class Renderer {
     }
 
     clear() {
-        if (!this.boardTexture) return;
+        if (!this.boardTexture) this.buildBoardTexture();
         this.ctx.drawImage(this.boardTexture, 0, 0, this.logicalWidth, this.logicalHeight);
     }
 
@@ -138,7 +143,34 @@ class Renderer {
         ctx.closePath();
     }
 
-    drawGlossyBlock(ctx, px, py, size, color, opacity = 1) {
+    /**
+     * Stamp a block from a pre-rendered sprite. Painting the gradients and the
+     * blurred shadow is slow on phones; each color and size is painted once.
+     */
+    drawBlock(ctx, px, py, size, color, opacity = 1) {
+        const ratio = this.pixelRatio;
+        const pad = Math.ceil(size * .25 * ratio);
+        const key = `${color}|${size}|${opacity}`;
+        let sprite = this.sprites.get(key);
+        if (!sprite) {
+            sprite = document.createElement('canvas');
+            sprite.width = sprite.height = Math.ceil(size * ratio) + pad * 2;
+            const spriteCtx = sprite.getContext('2d');
+            spriteCtx.setTransform(ratio, 0, 0, ratio, pad, pad);
+            this.paintGlossyBlock(spriteCtx, 0, 0, size, color, opacity);
+            this.sprites.set(key, sprite);
+        }
+        // Snap to whole device pixels so the stamp stays sharp.
+        ctx.drawImage(
+            sprite,
+            (Math.round(px * ratio) - pad) / ratio,
+            (Math.round(py * ratio) - pad) / ratio,
+            sprite.width / ratio,
+            sprite.height / ratio
+        );
+    }
+
+    paintGlossyBlock(ctx, px, py, size, color, opacity) {
         const gap = Math.max(.8, size * .045);
         const x = px + gap;
         const y = py + gap;
@@ -199,7 +231,7 @@ class Renderer {
             for (let x = 0; x < board.width; x++) {
                 const color = board.grid[y][x];
                 if (color) {
-                    this.drawGlossyBlock(this.ctx, x * this.cellSize, y * this.cellSize, this.cellSize, color);
+                    this.drawBlock(this.ctx, x * this.cellSize, y * this.cellSize, this.cellSize, color);
                 }
             }
         }
@@ -212,7 +244,7 @@ class Renderer {
                 if (!tetromino.shape[row][col]) continue;
                 const y = tetromino.y + row;
                 if (y < 0) continue;
-                this.drawGlossyBlock(
+                this.drawBlock(
                     this.ctx,
                     (tetromino.x + col) * this.cellSize,
                     y * this.cellSize,
@@ -240,7 +272,7 @@ class Renderer {
             }
         }
 
-        const blockSize = Math.min(this.nextLogicalWidth / 5.2, this.nextLogicalHeight / 5.2);
+        const blockSize = Math.min(this.nextLogicalWidth / 4.6, this.nextLogicalHeight / 4.6);
         const pieceWidth = (maxX - minX + 1) * blockSize;
         const pieceHeight = (maxY - minY + 1) * blockSize;
         const offsetX = (this.nextLogicalWidth - pieceWidth) / 2 - minX * blockSize;
@@ -249,7 +281,7 @@ class Renderer {
         for (let row = 0; row < shape.length; row++) {
             for (let col = 0; col < shape[row].length; col++) {
                 if (shape[row][col]) {
-                    this.drawGlossyBlock(
+                    this.drawBlock(
                         ctx,
                         offsetX + col * blockSize,
                         offsetY + row * blockSize,
@@ -277,14 +309,5 @@ class Renderer {
         } else {
             this.clearNextPiece();
         }
-    }
-
-    drawLineClearAnimation(rows, progress) {
-        this.ctx.save();
-        for (const row of rows) {
-            this.ctx.fillStyle = `rgba(255,255,255,${.72 * (1 - progress)})`;
-            this.ctx.fillRect(0, row * this.cellSize, this.logicalWidth, this.cellSize);
-        }
-        this.ctx.restore();
     }
 }

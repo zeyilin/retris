@@ -29,6 +29,13 @@
     <div id="app">
         <!-- Main Container -->
         <div class="game-container">
+            <!-- Classic layout only: the 20px bar that completes the 320 × 480 screen -->
+            <div class="status-bar" aria-hidden="true">
+                <span class="status-signal"><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="status-clock" id="status-clock"></span>
+                <span class="status-battery"></span>
+            </div>
+
             <!-- Game Area (Left Panel) -->
             <main class="game-area">
                 <!-- Screen: Menu -->
@@ -49,6 +56,10 @@
                             <span class="deco-block purple d15"></span><span class="deco-block purple d16"></span><span class="deco-block purple d17"></span><span class="deco-block purple d18"></span>
                             <span class="deco-block orange d19"></span><span class="deco-block orange d20"></span>
                         </div>
+                    </div>
+                    <div class="segmented layout-toggle" role="group" aria-label="Display layout">
+                        <button type="button" class="seg-btn" data-layout="classic">classic</button>
+                        <button type="button" class="seg-btn" data-layout="fill">full screen</button>
                     </div>
                 </section>
 
@@ -112,14 +123,7 @@
                         <p class="about-version">version 1.1</p>
                         <p class="about-description">Original game by<br><strong>Noah Witherspoon</strong></p>
                         <p class="about-description about-thanks">A lovingly rebuilt tribute to an early iPhone classic, made for everyone who remembers how natural it felt.</p>
-                        <p class="about-gesture">drag to move · tap to rotate<br>flick down to drop</p>
-                        <div class="display-setting">
-                            <span class="display-setting-label">DISPLAY</span>
-                            <div class="segmented" role="group" aria-label="Display layout">
-                                <button type="button" class="seg-btn" data-layout="fill">full screen</button>
-                                <button type="button" class="seg-btn" data-layout="classic">classic</button>
-                            </div>
-                        </div>
+                        <p class="about-gesture">drag anywhere to move<br>tap to rotate · flick down to drop</p>
                     </div>
                 </section>
             </main>

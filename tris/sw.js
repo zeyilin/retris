@@ -1,93 +1,52 @@
-/* TRIS service worker — offline app shell.
+/* TRIS service worker — cache-first app shell.
  *
- * Bump CACHE_VERSION whenever any shell asset changes so clients pick up the
- * new files (old caches are removed on activate).
+ * build.mjs inlines the CSS and JS into index.html and replaces __BUILD__ with
+ * a hash of the site. A deploy therefore changes this file, the browser
+ * installs the new worker in the background, and the next launch is up to date.
+ * Launches themselves never wait on the network.
  */
-const CACHE_VERSION = 'tris-v2';
+const BUILD = '__BUILD__';
+const CACHE = `tris-${BUILD}`;
 
-// Resolve everything relative to the SW scope so this works at a domain root
-// (zeyilin.com/) or under a sub-path alike.
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './css/main.css',
-  './css/layout.css',
-  './css/components.css',
-  './css/game.css',
-  './css/animations.css',
-  './js/utils.js',
-  './js/storage.js',
-  './js/tetromino.js',
-  './js/board.js',
-  './js/renderer.js',
-  './js/controls.js',
-  './js/game.js',
-  './js/main.js',
-  './js/pwa.js',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
-].map(p => new URL(p, self.registration.scope).toString());
+const SHELL = self.registration.scope;
+const EXTRAS = ['manifest.webmanifest', 'icons/icon.svg'].map(p => new URL(p, SHELL).href);
 
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_VERSION)
-      // Best-effort precache: never let one 404 abort the whole install.
-      .then(cache => Promise.all(
-        ASSETS.map(url => cache.add(url).catch(() => null))
-      ))
-      .then(() => self.skipWaiting())
-  );
-});
+async function install() {
+  const cache = await caches.open(CACHE);
 
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys.filter(k => k !== CACHE_VERSION).map(k => caches.delete(k))
-      ))
-      .then(() => self.clients.claim())
-  );
-});
+  // The shell stays cached until the next deploy, so skip the HTTP cache and
+  // refuse a stale CDN copy. A failed install keeps the old worker running and
+  // is retried on a later visit.
+  const shell = await fetch(SHELL, { cache: 'reload' });
+  if (!shell.ok || !(await shell.clone().text()).includes(BUILD)) {
+    throw new Error('Shell does not match this build');
+  }
+  await cache.put(SHELL, shell);
+
+  await Promise.all(EXTRAS.map(url => cache.add(new Request(url, { cache: 'reload' })).catch(() => null)));
+  await self.skipWaiting();
+}
+
+async function activate() {
+  // The origin hosts other projects too: only ever delete our own caches.
+  const keys = await caches.keys();
+  await Promise.all(keys.filter(k => k.startsWith('tris-') && k !== CACHE).map(k => caches.delete(k)));
+  await self.clients.claim();
+}
+
+self.addEventListener('install', event => event.waitUntil(install()));
+self.addEventListener('activate', event => event.waitUntil(activate()));
 
 self.addEventListener('fetch', event => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+  if (event.request.method !== 'GET') return;
 
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  const url = event.request.url.split(/[?#]/)[0];
+  const key = url === `${SHELL}index.html` ? SHELL : url;
+  if (key !== SHELL && !EXTRAS.includes(key)) return;
 
-  // Navigations: network-first so a fresh index.html arrives when online,
-  // falling back to the cached shell when offline.
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE_VERSION).then(c => c.put(req, copy)).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match(req).then(r => r || caches.match(new URL('./index.html', self.registration.scope).toString())))
-    );
-    return;
-  }
-
-  // Everything else: stale-while-revalidate. Serve the cached copy instantly
-  // (works offline) while refreshing it in the background, so a redeploy of the
-  // CSS/JS lands on the next load without needing a CACHE_VERSION bump.
   event.respondWith(
-    caches.match(req).then(cached => {
-      const network = fetch(req).then(res => {
-        if (res && res.ok && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE_VERSION).then(c => c.put(req, copy)).catch(() => {});
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || network;
-    })
+    caches.open(CACHE)
+      .then(cache => cache.match(key))
+      .then(cached => cached || fetch(event.request))
   );
 });

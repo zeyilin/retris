@@ -10,7 +10,9 @@
     'use strict';
 
     // --- Service worker (offline + installability) ---------------------------
-    if ('serviceWorker' in navigator) {
+    // Only the built site (build.mjs sets the flag) registers it; the worker is
+    // cache-first, which would pin stale files while editing the source.
+    if ('serviceWorker' in navigator && window.TRIS_BUILD) {
         window.addEventListener('load', function () {
             navigator.serviceWorker.register('sw.js').catch(function () {
                 /* offline support is a progressive enhancement; ignore failures */
