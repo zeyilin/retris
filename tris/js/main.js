@@ -25,7 +25,7 @@ class App {
         this.setupControls();
         this.setupGameCallbacks();
         this.setupMenuListeners();
-        this.setupLayoutToggle();
+        this.applyLayout(this.storage.getLayout());
         this.setupResponsive();
         this.setupStatusClock();
 
@@ -70,7 +70,7 @@ class App {
             // Buttons
             menuBtn: document.getElementById('menu-btn'),
             resumeButton: document.querySelector('[data-action="resume"]'),
-            layoutButtons: Array.from(document.querySelectorAll('.seg-btn[data-layout]'))
+            layoutButton: document.querySelector('[data-action="toggle-layout"]')
         };
     }
 
@@ -199,6 +199,9 @@ class App {
             case 'high-scores':
                 this.showScreen('highscores');
                 this.renderHighScores('local');
+                break;
+            case 'toggle-layout':
+                this.applyLayout(this.storage.setLayout(this.storage.getLayout() === 'fill' ? 'classic' : 'fill'));
                 break;
             case 'about':
                 this.showScreen('about');
@@ -391,32 +394,12 @@ class App {
     }
 
     /**
-     * Wire the classic ⇆ full-screen layout toggle on the menu and
-     * apply the stored preference.
+     * Switch the layout ('classic' or 'fill') and re-fit the board. The menu
+     * row always names the layout it would switch to.
      */
-    setupLayoutToggle() {
-        this.elements.layoutButtons.forEach(btn => {
-            btn.addEventListener('click', () => this.applyLayout(btn.dataset.layout));
-        });
-        // A tiny pre-paint script in <head> already sets data-layout="fill"
-        // when needed; this syncs the button state.
-        this.applyLayout(this.storage.getLayout(), { persist: false });
-    }
-
-    /**
-     * Switch the layout ('classic' or 'fill'), reflect it on the toggle,
-     * persist it, and re-fit the board.
-     */
-    applyLayout(mode, { persist = true } = {}) {
-        const value = mode === 'classic' ? 'classic' : 'fill';
-        document.documentElement.setAttribute('data-layout', value);
-        if (persist) this.storage.setLayout(value);
-
-        this.elements.layoutButtons.forEach(btn => {
-            const active = btn.dataset.layout === value;
-            btn.classList.toggle('active', active);
-            btn.setAttribute('aria-pressed', String(active));
-        });
+    applyLayout(mode) {
+        document.documentElement.setAttribute('data-layout', mode);
+        this.elements.layoutButton.textContent = mode === 'fill' ? 'classic' : 'full screen';
         this.refreshViewport();
     }
 

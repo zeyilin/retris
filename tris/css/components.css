@@ -106,13 +106,12 @@
 /* Pause / launch menu */
 #screen-menu {
     flex-direction: column;
-    gap: max(12px, 4rem);
 }
 
 .menu-box {
     position: relative;
     width: min(76%, 40rem);
-    height: 62%;
+    height: 70%;
     overflow: hidden;
     background:
         radial-gradient(circle at 45% 35%, rgba(255,255,255,.025), transparent 48%),
@@ -129,7 +128,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 74%;
+    height: 77%;
     padding-top: 1.5rem;
 }
 
@@ -305,41 +304,14 @@
 .about-thanks { max-width: 88%; }
 .about-gesture { color: #a8a8a5; font-size: 2.3rem; line-height: 1.55; }
 
-/* Classic ⇆ full-screen switch, on the menu */
-.segmented {
-    display: flex;
-    width: min(76%, 40rem);
-    height: max(50px, 7.6rem);
-    padding: .28rem;
-    background: #090a0a;
-    border: .2rem solid #aaa;
-    border-radius: 99px;
-}
-
-.seg-btn {
-    flex: 1;
-    color: #bdbdb9;
-    font-size: 2.6rem;
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
-    border-radius: 99px;
-}
-
-.seg-btn.active {
-    color: #252525;
-    background: linear-gradient(#eee, #aaa);
-    box-shadow: 0 .2rem .35rem rgba(0, 0, 0, .5);
-}
-
 /* Phones on their side: drop the ornament so the menu rows stay thumb-sized. */
 @media (max-height: 480px) {
     .menu-decoration { display: none; }
     .menu-box { display: flex; flex-direction: column; height: auto; }
-    .menu-box, .segmented { width: min(90%, 40rem); }
+    .menu-box { width: min(90%, 40rem); }
     .menu-items { height: auto; min-height: 0; padding: 0; }
     .menu-item { flex: 0 1 48px; min-height: 0; font-size: min(18px, 6rem); white-space: nowrap; }
-    .seg-btn, .tab { font-size: min(12px, 3.9rem); }
+    .tab { font-size: min(12px, 3.9rem); }
 }
 
 /* Game-over entry stays on the dark playfield, like the original. */
@@ -391,4 +363,4 @@
     box-shadow: 0 .22rem 0 rgba(255,255,255,.32);
 }
 .gameover-submit { float: right; margin-top: 2rem; min-width: max(88px, 16rem); height: max(48px, 8rem); color: #252525; font-size: 3rem; font-weight: 500; background: linear-gradient(#eee, #aaa); border-radius: 99px; }
-.gameover-submit:active, .seg-btn:active, .tab:active { opacity: .7; }
+.gameover-submit:active, .tab:active { opacity: .7; }
