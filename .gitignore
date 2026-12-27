@@ -15,3 +15,7 @@ ref/
 
 # PWA app icons are shipped assets, not reference media — keep them tracked.
 !tris/icons/*.png
+
+# Build output
+node_modules/
+dist/

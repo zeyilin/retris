@@ -9,8 +9,8 @@ class Storage {
     }
 
     /**
-     * Read the saved layout preference: 'classic' (the original iPhone-OS-2
-     * side-rail everywhere, the default) or 'fill' (the full-screen reflow).
+     * Read the saved layout preference: 'classic' (the original iPhone's
+     * letterboxed 320 × 480 screen, the default) or 'fill' (full screen).
      */
     getLayout() {
         try {

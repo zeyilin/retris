@@ -13,13 +13,15 @@ class Controls {
         this.pointerStartX = 0;
         this.pointerStartY = 0;
         this.pointerStartTime = 0;
-        this.lastPointerX = 0;
-        this.lastPointerY = 0;
-        this.dragAccumulatorX = 0;
-        this.dragAccumulatorY = 0;
+        this.gesturePiece = null;
+        this.axis = null;
+        this.dragX = 0;
+        this.dragY = 0;
+        this.trail = [];
         this.cellSize = 23;
 
         this.canvas = document.getElementById('game-canvas');
+        this.surface = document.getElementById('app');
         this.setupKeyboardControls();
         this.setupPointerControls();
         this.updateCellSize();
@@ -104,88 +106,137 @@ class Controls {
         if (code === 'Space') this.game.hardDrop();
     }
 
+    /**
+     * The whole screen is the touch surface, letterbox and rail included, so a
+     * thumb can steer from below the board without covering it.
+     */
     setupPointerControls() {
-        if (!this.canvas) return;
-        this.canvas.addEventListener('pointerdown', event => this.handlePointerDown(event));
-        this.canvas.addEventListener('pointermove', event => this.handlePointerMove(event));
-        this.canvas.addEventListener('pointerup', event => this.handlePointerEnd(event));
-        this.canvas.addEventListener('pointercancel', event => this.handlePointerEnd(event));
+        if (!this.surface) return;
+        this.surface.addEventListener('pointerdown', event => this.handlePointerDown(event));
+        this.surface.addEventListener('pointermove', event => this.handlePointerMove(event));
+        this.surface.addEventListener('pointerup', event => this.handlePointerUp(event));
+        this.surface.addEventListener('pointercancel', event => {
+            // The system took the touch over; that is never a tap or a flick.
+            if (event.pointerId === this.pointerId) this.pointerId = null;
+        });
     }
 
     updateCellSize() {
-        if (this.canvas) {
-            const width = this.canvas.getBoundingClientRect().width;
-            if (width) this.cellSize = width / 10;
-        }
+        const width = this.canvas ? this.canvas.getBoundingClientRect().width : 0;
+        if (width) this.cellSize = width / 10;
     }
 
     handlePointerDown(event) {
-        if (!this.enabled || this.game.state !== 'playing' || !event.isPrimary) return;
+        if (!this.enabled || this.game.state !== 'playing') return;
         if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (event.target.closest('button, input')) return;
+        // One finger steers at a time. A new primary pointer means every
+        // earlier touch has ended, even if its pointerup never arrived.
+        if (this.pointerId !== null && !event.isPrimary) return;
 
         this.updateCellSize();
         this.pointerId = event.pointerId;
-        this.pointerStartX = this.lastPointerX = event.clientX;
-        this.pointerStartY = this.lastPointerY = event.clientY;
-        this.pointerStartTime = performance.now();
-        this.dragAccumulatorX = 0;
-        this.dragAccumulatorY = 0;
-        this.canvas.setPointerCapture?.(event.pointerId);
+        this.gesturePiece = this.game.currentPiece;
+        this.axis = null;
+        this.pointerStartX = event.clientX;
+        this.pointerStartY = event.clientY;
+        this.pointerStartTime = event.timeStamp;
+        this.dragX = 0;
+        this.dragY = 0;
+        this.trail = [{ x: event.clientX, y: event.clientY, t: event.timeStamp }];
+        this.surface.setPointerCapture?.(event.pointerId);
         event.preventDefault();
     }
 
     handlePointerMove(event) {
         if (event.pointerId !== this.pointerId || this.game.state !== 'playing') return;
-        const deltaX = event.clientX - this.lastPointerX;
-        const deltaY = event.clientY - this.lastPointerY;
-        this.dragAccumulatorX += deltaX;
-        this.dragAccumulatorY += deltaY;
-
-        const moveThreshold = this.cellSize * .54;
-        while (this.dragAccumulatorX >= moveThreshold) {
-            this.game.moveRight();
-            this.dragAccumulatorX -= moveThreshold;
-        }
-        while (this.dragAccumulatorX <= -moveThreshold) {
-            this.game.moveLeft();
-            this.dragAccumulatorX += moveThreshold;
-        }
-
-        const dropThreshold = this.cellSize * .48;
-        while (this.dragAccumulatorY >= dropThreshold) {
-            this.game.softDrop();
-            this.dragAccumulatorY -= dropThreshold;
-        }
-        if (this.dragAccumulatorY < 0) this.dragAccumulatorY = 0;
-
-        this.lastPointerX = event.clientX;
-        this.lastPointerY = event.clientY;
+        const last = this.trail[this.trail.length - 1];
+        this.dragX += event.clientX - last.x;
+        this.dragY += event.clientY - last.y;
+        this.trackPointer(event);
         event.preventDefault();
+
+        // Commit to one axis at a time so a thumb's natural arc neither
+        // soft-drops while steering nor nudges sideways while dropping.
+        if (!this.axis) {
+            if (Math.hypot(this.dragX, this.dragY) < this.tapSlop()) return;
+            this.axis = Math.abs(this.dragX) >= Math.abs(this.dragY) ? 'x' : 'y';
+        } else if (this.axis === 'x' && this.dragY > this.cellSize) {
+            this.axis = 'y';
+            this.dragX = 0;
+        } else if (this.axis === 'y' && Math.abs(this.dragX) > this.cellSize) {
+            this.axis = 'x';
+            this.dragY = 0;
+        }
+
+        if (this.axis === 'x') this.steer();
+        else this.pull();
     }
 
-    handlePointerEnd(event) {
-        if (event.pointerId !== this.pointerId) return;
-        const elapsed = Math.max(1, performance.now() - this.pointerStartTime);
-        const deltaX = event.clientX - this.pointerStartX;
-        const deltaY = event.clientY - this.pointerStartY;
-        const distance = Math.hypot(deltaX, deltaY);
-
-        if (this.game.state === 'playing') {
-            if (elapsed < 260 && distance < this.cellSize * .42) {
-                if (this.game.rotate(1)) this.pulse(7);
-            } else {
-                const downwardVelocity = deltaY / elapsed;
-                const flickThreshold = Math.max(.48, this.cellSize / 82);
-                if (deltaY > this.cellSize * 2 && downwardVelocity > flickThreshold) {
-                    this.game.hardDrop();
-                    this.pulse(12);
-                }
-            }
+    steer() {
+        const step = this.cellSize * .75;
+        while (Math.abs(this.dragX) >= step) {
+            const direction = Math.sign(this.dragX);
+            if (direction > 0) this.game.moveRight();
+            else this.game.moveLeft();
+            this.dragX -= direction * step;
+            this.dragY = 0;
         }
+        this.dragY = Math.max(0, this.dragY);
+    }
 
-        this.canvas.releasePointerCapture?.(event.pointerId);
+    pull() {
+        const step = this.cellSize * .5;
+        while (this.dragY >= step) {
+            // Once the held piece has landed, the same drag must not send the
+            // next one down after it.
+            if (this.game.currentPiece === this.gesturePiece) this.game.softDrop();
+            this.dragY -= step;
+            this.dragX = 0;
+        }
+        this.dragY = Math.max(0, this.dragY);
+    }
+
+    handlePointerUp(event) {
+        if (event.pointerId !== this.pointerId) return;
         this.pointerId = null;
         event.preventDefault();
+        if (this.game.state !== 'playing') return;
+        this.trackPointer(event);
+
+        if (!this.axis) {
+            const distance = Math.hypot(event.clientX - this.pointerStartX, event.clientY - this.pointerStartY);
+            const elapsed = event.timeStamp - this.pointerStartTime;
+            if (elapsed < 350 && distance < this.tapSlop() && this.game.rotate(1)) this.pulse(7);
+            return;
+        }
+
+        // A flick is judged on its last moments, so dragging a piece into
+        // place and then flicking works as one motion.
+        const from = this.trail[0];
+        const deltaX = event.clientX - from.x;
+        const deltaY = event.clientY - from.y;
+        const velocity = deltaY / Math.max(1, event.timeStamp - from.t);
+        if (
+            this.game.currentPiece === this.gesturePiece &&
+            velocity > .6 &&
+            deltaY > this.cellSize &&
+            deltaY > Math.abs(deltaX) * 1.5
+        ) {
+            this.game.hardDrop();
+            this.pulse(12);
+        }
+    }
+
+    /** How far a finger may wander and still count as a tap. */
+    tapSlop() {
+        return Math.max(10, this.cellSize * .42);
+    }
+
+    /** Remember the last 100ms of movement. */
+    trackPointer(event) {
+        this.trail.push({ x: event.clientX, y: event.clientY, t: event.timeStamp });
+        while (this.trail.length > 2 && event.timeStamp - this.trail[0].t > 100) this.trail.shift();
     }
 
     pulse(duration) {

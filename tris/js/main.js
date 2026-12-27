@@ -21,13 +21,13 @@ class App {
      */
     init() {
         this.cacheElements();
-        this.syncInterfaceScale();
         this.setupRenderer();
         this.setupControls();
         this.setupGameCallbacks();
         this.setupMenuListeners();
-        this.setupLayoutToggle();
+        this.applyLayout(this.storage.getLayout());
         this.setupResponsive();
+        this.setupStatusClock();
 
         // Show menu
         this.showScreen('menu');
@@ -64,31 +64,14 @@ class App {
             playerNameInput: document.getElementById('player-name'),
 
             // Containers
-            gameContainer: document.querySelector('.game-container'),
+            gameArea: document.querySelector('.game-area'),
             scoresList: document.getElementById('scores-list'),
 
             // Buttons
             menuBtn: document.getElementById('menu-btn'),
             resumeButton: document.querySelector('[data-action="resume"]'),
-            layoutButtons: Array.from(document.querySelectorAll('.seg-btn[data-layout]'))
+            layoutButton: document.querySelector('[data-action="toggle-layout"]')
         };
-    }
-
-    /** Keep rem-based interface measurements tied to 1% of the composition. */
-    syncInterfaceScale() {
-        const supportsContainerUnits = window.CSS?.supports?.('width', '1cqw') === true;
-        if (!supportsContainerUnits) {
-            const app = document.getElementById('app');
-            const styles = getComputedStyle(app);
-            const availableWidth = app.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
-            const availableHeight = app.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom);
-            const height = Math.min(availableHeight, availableWidth * 460 / 320);
-            this.elements.gameContainer.style.width = `${height * 320 / 460}px`;
-            this.elements.gameContainer.style.height = `${height}px`;
-        }
-
-        const height = this.elements.gameContainer?.getBoundingClientRect().height;
-        if (height) document.documentElement.style.fontSize = `${height / 100}px`;
     }
 
     /**
@@ -159,6 +142,11 @@ class App {
             this.elements.menuBtn.addEventListener('click', () => {
                 this.handleMenuPress();
             });
+            // Pause the moment it is touched. Browsers also never send a click
+            // for a second finger, so this lets one thumb keep steering.
+            this.elements.menuBtn.addEventListener('pointerdown', () => {
+                if (this.game.state === 'playing') this.handleMenuPress();
+            });
         }
 
         // Score form submission
@@ -211,6 +199,9 @@ class App {
             case 'high-scores':
                 this.showScreen('highscores');
                 this.renderHighScores('local');
+                break;
+            case 'toggle-layout':
+                this.applyLayout(this.storage.setLayout(this.storage.getLayout() === 'fill' ? 'classic' : 'fill'));
                 break;
             case 'about':
                 this.showScreen('about');
@@ -332,6 +323,7 @@ class App {
         }
         if (this.elements.scoreDisplay) {
             this.elements.scoreDisplay.textContent = score;
+            this.elements.scoreDisplay.classList.toggle('is-long', score.length > 6);
         }
 
     }
@@ -392,52 +384,34 @@ class App {
     }
 
     /**
-     * Recompute the interface scale and canvas geometry, then repaint. Used on
-     * viewport resize and whenever the layout preference changes (both alter the
-     * game-container size the renderer measures from).
+     * Re-fit the canvases and repaint, if the playfield actually changed size.
+     * The surrounding interface scales in CSS.
      */
     refreshViewport() {
-        this.syncInterfaceScale();
-        this.renderer.updateCanvasSize();
-        this.controls.updateCellSize();
+        if (!this.renderer.updateCanvasSize()) return;
         this.lastRenderedRevision = -1;
-        if (this.game.state === 'playing' || this.game.state === 'paused') {
-            this.renderer.render(this.game);
-        } else if (this.game.state === 'gameover') {
-            this.renderer.clearNextPiece();
-        }
+        if (this.game.state !== 'menu') this.renderer.render(this.game);
     }
 
     /**
-     * Wire the classic ⇆ full-screen layout toggle on the About screen and
-     * apply the stored preference.
+     * Switch the layout ('classic' or 'fill') and re-fit the board. The menu
+     * row always names the layout it would switch to.
      */
-    setupLayoutToggle() {
-        this.elements.layoutButtons.forEach(btn => {
-            btn.addEventListener('click', () => this.applyLayout(btn.dataset.layout));
-        });
-        // A tiny pre-paint script in <head> already sets data-layout="classic"
-        // when needed; this syncs the button state and the canvas geometry.
-        this.applyLayout(this.storage.getLayout(), { persist: false });
+    applyLayout(mode) {
+        document.documentElement.setAttribute('data-layout', mode);
+        this.elements.layoutButton.textContent = mode === 'fill' ? 'classic' : 'full screen';
+        this.refreshViewport();
     }
 
-    /**
-     * Switch the layout ('classic' or 'fill'), reflect it on the toggle,
-     * persist it, and re-fit the board.
-     */
-    applyLayout(mode, { persist = true } = {}) {
-        const value = mode === 'classic' ? 'classic' : 'fill';
-        document.documentElement.setAttribute('data-layout', value);
-        if (persist) this.storage.setLayout(value);
-
-        this.elements.layoutButtons.forEach(btn => {
-            const active = btn.dataset.layout === value;
-            btn.classList.toggle('active', active);
-            btn.setAttribute('aria-pressed', String(active));
-        });
-
-        // The container size changes with the layout — re-fit on the next frame.
-        requestAnimationFrame(() => this.refreshViewport());
+    /** Keep the classic status bar on real time. */
+    setupStatusClock() {
+        const clock = document.getElementById('status-clock');
+        const tick = () => {
+            const now = new Date();
+            clock.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            setTimeout(tick, 60000 - now % 60000);
+        };
+        tick();
     }
 
     /**
@@ -452,11 +426,10 @@ class App {
 
         if ('ResizeObserver' in window) {
             this.resizeObserver = new ResizeObserver(resize);
-            this.resizeObserver.observe(this.elements.gameContainer);
+            this.resizeObserver.observe(this.elements.gameArea);
         } else {
             window.addEventListener('resize', resize);
         }
-        resize();
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden && this.game.state === 'playing') {
